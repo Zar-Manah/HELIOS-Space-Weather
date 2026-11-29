@@ -1,0 +1,75 @@
+{
+  "ok": true,
+  "generated_at": "2026-11-29T03:29:46.377850+00:00",
+  "html": "Zar-Manah_HELIOS_v4.html",
+  "ready": true,
+  "feeds_ok": true,
+  "feed_counts": {
+    "mag": 3814,
+    "wind": 3771,
+    "aceMag": 648,
+    "acePlasma": 587,
+    "dst": 167,
+    "kp": 57,
+    "f107": 122,
+    "ssn": 3334,
+    "xrays": 2876,
+    "solar_regions": 206,
+    "edited_events": 955,
+    "protons": 284,
+    "enlil": 169,
+    "cme_catalog": 34
+  },
+  "median_ms": 12.5,
+  "times_ms": [
+    19.5,
+    14,
+    12.5,
+    10,
+    8.5
+  ],
+  "live": {
+    "params": {
+      "speed": 1200,
+      "width": 60,
+      "lat": 0,
+      "lon": 0,
+      "halo": false,
+      "launchTime": "2026-11-29T03:29"
+    },
+    "median_ms": 12.5,
+    "engineMode": "full-ml",
+    "mc_prob": 0.018337825307893293,
+    "mc_status": "ok",
+    "t_launch_used": "2026-11-29T03:29:00.000Z",
+    "priors": {
+      "prior_6h_count": 0,
+      "prior_24h_count": 4,
+      "prior_24h_max_speed": 827,
+      "prior_24h_max_width": 46,
+      "prior_36h_count": 8,
+      "prior_36h_max_speed": 1649,
+      "prior_36h_max_width": 80,
+      "prior_72h_count": 21,
+      "prior_72h_max_speed": 1649,
+      "prior_72h_max_width": 80
+    },
+    "enlil_ref": {
+      "launch_ms": 1795850640000,
+      "arrival_ms": 1796112000000,
+      "earth": true,
+      "kp": null,
+      "speed": null,
+      "matched_launch": false,
+      "match_tol_h": 3,
+      "n_runs": 2,
+      "n_earth": 1
+    },
+    "impact_p": 0.03219404663516157,
+    "transit_h": 58.5163020832472,
+    "dcore_status": "no_onset",
+    "dcore_band": null
+  },
+  "console_errors": [],
+  "failed_requests": []
+}

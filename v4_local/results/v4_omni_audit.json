@@ -1,0 +1,13 @@
+{
+  "rows": 3050496,
+  "start": "1998-01-01 00:00:00",
+  "end": "2026-12-31 23:55:00",
+  "step5min_frac": 0.9999996721844578,
+  "sym_h_present": 3032928,
+  "sym_h_missing_frac": 0.005759063444108761,
+  "sym_h_lt_50": 111961,
+  "sym_h_lt_100": 17319,
+  "target_1h_missing_frac": 0.0057629972306143,
+  "feature_cols": 135,
+  "interpolated_targets": 0
+}

@@ -1,6 +1,5 @@
-# Zar-Manah HELIOS v3.4 - dependencies actually imported by the shipped code
+# Zar-Manah HELIOS v4.8.0 - reproducible training, verification and paper toolchain
 lightgbm==4.7.0
-xgboost==3.2.0
 scikit-learn==1.9.1
 joblib==1.6.0
 numpy==2.4.6
@@ -8,4 +7,5 @@ pandas==3.0.6
 pyarrow==25.0.1
 scipy==1.17.1
 requests==2.34.2
-beautifulsoup4==4.15.0
+matplotlib==3.11.2
+playwright==1.62.0

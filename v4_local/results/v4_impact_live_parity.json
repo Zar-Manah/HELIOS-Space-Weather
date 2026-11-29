@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "python": 0.0900834034044299,
+  "js": 0.09008340702650008,
+  "absdiff": 3.6220701854494664e-09,
+  "serve_mask_n": 34,
+  "ix": {
+    "ix_abs_lon_width": 1800,
+    "ix_cos_deprojection_v_3d_est": 950,
+    "ix_log_sharp_usflux_log_sharp_totpot": null,
+    "ix_v_lin_is_halo": 0,
+    "ix_bz_min_24h_is_halo": -0.0,
+    "ix_abs_lon_v_3d_est": 14980.26952541752
+  },
+  "missing_ix_finite": [
+    "ix_log_sharp_usflux_log_sharp_totpot"
+  ]
+}

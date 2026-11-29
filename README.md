@@ -1,245 +1,114 @@
-# ☀️ HELIOS v3.4 — Where Remote CME Forecasting Stops
+# ☀️ HELIOS v4.8 — Zero-Server Self-Contained Space Weather Cockpit
 
-> **An empirical information-ceiling study of CME arrival-time forecasting across Solar Cycles 23–25, with a fully automatic five-stage pipeline as the test vehicle.**
+> **A complete, browser-native five-stage geomagnetic storm & CME forecasting architecture (`3.12 MB` standalone HTML, `9,250` embedded GBDT trees, causal Schmitt magnetic-cloud trigger, and conformalized 3DCORE-lite bounds) evaluated strictly out-of-sample across Solar Cycle 25 (`2020–2026`).**
 
+[![Version](https://img.shields.io/badge/Version-4.8.0-blue.svg)](https://github.com/Zar-Manah/HELIOS-Space-Weather/releases/tag/v4.8.0)
+[![Concept DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24215019.svg)](https://doi.org/10.5281/zenodo.24215019)
+[![Version 4.8.0 DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24641650-0284c7.svg)](https://doi.org/10.5281/zenodo.24641650)
 [![License: MIT / CC BY 4.0](https://img.shields.io/badge/License-MIT%20%2F%20CC%20BY%204.0-yellow.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24215019.svg)](https://doi.org/10.5281/zenodo.24215019)
+[![Made with Passion in Spain](https://img.shields.io/badge/Made%20with%20Passion%20in-Spain%20%F0%9F%87%AA%F0%9F%87%B8-red.svg)](https://orcid.org/0009-0007-8443-8999)
 
 ---
 
-## 🖥️ Zero-Install Interactive Cockpit
+## 🖥️ Zero-Install, Zero-Server Interactive Cockpit
 
-`Zar-Manah_HELIOS.html` is a single self-contained file: no build step, no server, no
-external library, no analytics. Open it in any modern browser (macOS, Windows, Linux,
-Android, iOS) and it runs.
+[`Zar-Manah_HELIOS.html`](Zar-Manah_HELIOS.html) (`3,118,560` bytes; byte-identical to [`Zar-Manah_HELIOS_v4.html`](Zar-Manah_HELIOS_v4.html)) runs **the complete trained v4.8 machine-learning pipeline directly inside your browser** with zero backend server, zero Python dependency at runtime, and zero external ML libraries. Open the HTML file locally in any modern browser (macOS, Windows, Linux, Android, iOS) or double-click [`Zar-Manah_HELIOS.command`](Zar-Manah_HELIOS.command) on macOS.
 
-It has two modes, and they are not the same thing:
-
-| Mode | What runs | What it is |
-|---|---|---|
-| **Standalone** (default) | exact v3.4 physics backbone + live NOAA SWPC telemetry | physics-only: exact DBM transit (70-step bisection, same constants), Burton–O'Brien–McPherron ODE rollout, launch geometry and the deterministic `bz_risk_tag`. It does **not** run the 14 frozen `.joblib` artefacts. |
-| **FULL ML v3.4** (optional) | `predict.py` + the 14 frozen `.joblib` artefacts through a localhost bridge | the calibrated five-stage pipeline, same code path as the CLI: impact_blend, transit CQR, apex_v3, MO-Net + 3DCORE, tactical GBDT + ACI |
-
-To enable FULL ML on macOS, double-click `Zar-Manah_HELIOS.command`; it starts the bridge
-(`python3 server.py`, loopback only, `127.0.0.1:8787`), waits for it and opens the cockpit
-on `http://127.0.0.1:8787/`. On other systems run `python3 server.py` and open that URL.
-Without the bridge the cockpit stays in standalone mode and says so.
-
-What the standalone mode does **not** do: it does not reproduce the four-cell table, the
-CQR/ACI coverage or any benchmark number in this README. Those come from the CLI and the
-frozen artefacts. The cockpit states this in its header badge (`PHYSICS-ONLY`), in the
-banner and in the provenance panel.
-
-Telemetry: nine SWPC feeds (RTSW 1-min magnetometer and plasma, ACE 1-hour fallback,
-Kyoto Dst, planetary Kp, F10.7, GOES X-ray and the 7-day flare list) with explicit
-RTSW/ACE schema normalisation, sentinel filtering, a 60 s poll and a `localStorage`
-cache that degrades gracefully when storage is isolated.
-
-CME kinematics are **manual input only**. No CORS-enabled feed of `v_lin`, width and
-Stonyhurst coordinates was available (DONKI CME timed out; LMSAL HEK returned `403`
-without `Access-Control-Allow-Origin`), and the legacy `derivedV0`-style mapping from
-X-ray flux is prohibited by the v3 audit. The panel is labelled `MANUAL · NOT TELEMETRY`.
-
-The infrastructure matrix (power grids, LEO drag, polar aviation) is an operational
-heuristic over NOAA scales, not a NERC/ICAO-certified product and not a calibrated v3.4
-output.
+Inside `<script id="heliosArtefacts">`, a `2.88 MB` gzipped Base64 block packs:
+- **13 calibrated models / 22 LightGBM forests (`9,250` trees, `3.25 MB` raw binary `forest.bin`)** read by an exact float32 binary tree engine in JavaScript;
+- **Causal Schmitt MO-Net decoder** ([`v4_local/engine/mo_hysteresis.js`](v4_local/engine/mo_hysteresis.js)) synchronized 1:1 with the Python trainer;
+- **3DCORE-lite flux-rope optimizer** ([`v4_local/engine/three_dcore.js`](v4_local/engine/three_dcore.js)) combining 4 legacy axes + 96-point Halton multi-start bounded Levenberg–Marquardt optimization, Ridge calibration, and conformalized predictive bands;
+- **Live CORS telemetry fetcher** connecting directly to NOAA SWPC (`RTSW` 1-min mag/wind, `ACE` fallback, Kyoto/Burton–Wang Dst bridge, `Kp`, `F10.7`, `SSN`, GOES X-ray, `>=10 MeV` protons, solar active regions, and edited events) and NASA DONKI CME catalogues (surfacing official `cmeAnalyses[].enlilList` shock arrival runs strictly as a read-only reference card without ever leaking into model inputs).
 
 ---
 
-## What this package is
+## 📊 Architecture & Held-Out Solar Cycle 25 Benchmarks (`2020–2026`)
 
-This is **not** a state-of-the-art claim. It is a measurement of where the wall is.
+```
+┌────────────────────────────────────────────────────────────────────────────┐
+│                    BROWSER RUNTIME (Zar-Manah_HELIOS.html)                 │
+│  Live NOAA SWPC + NASA DONKI feeds  +  Embedded v4.8 Binary Bundle (3.25MB)│
+├───────────────┬──────────────────┬────────────────┬────────────────────────┤
+│ 1. IMPACT     │ 2. TRANSIT       │ 3. APEX        │ 4. MO-NET + 3DCORE     │
+│ LR + LightGBM │ DBM + Kin Ridge  │ Dst_min & L2   │ Schmitt + Halton-LM    │
+│ 37-col masked │ + Stratified CQR │ Severity + Aux │ + Conformal Bz Band    │
+└───────┬───────┴────────┬─────────┴────────┬───────┴───────────┬────────────┘
+        └────────────────┴──────────────────┴───────────────────┘
+                                            ▼
+                         5. TACTICAL L1 -> KYOTO Dst (+1h..+12h)
+                            3-Member GBDT Residual Ensembles + Conformal
+```
 
-Operational CME arrival-time forecasting has sat near ten hours of mean absolute error
-for a decade, across more than thirty methods including 3D MHD simulations on
-supercomputers. This work separates three effects that are usually reported as one:
+Every model trains strictly prior to **`2020-01-01 00:00:00 UTC`** and is evaluated untouched on **Solar Cycle 25 (`2020–2026`)**:
 
-- the **model**,
-- the **cohort**,
-- the **information available at launch**.
+| Stage | Target / Product | Test Scope (`2020–2026`) | Primary Held-Out Result | Baseline / Reference | Max JS Drift |
+|---|---|---|---|---|---:|
+| **1. Impact** | Earth-arrival probability `P(impact)` | `10,360` launches (`126` hits) | `ROC-AUC = 0.9310` · `PR-AUC = 0.2406` · `BSS = 0.0886` (`cal_ratio = 1.412`) | `v3_full` (`n=9,296`): `ROC 0.8931`, `PR 0.2185`, `BSS 0.0740` | `1.15e-9` |
+| **2. Transit** | Shock arrival time (h) | Gold `n = 89` ICMEs | **`MAE = 11.32 h`** · `RMSE = 15.07 h` · `P90 \|err\| = 23.29 h` (`bias +1.08 h`) | Physics-only DBM `21.29 h`; Ballistic persistence `28.43 h` | `1.07e-13` |
+| **3. Apex** | Storm `Dst_min` & severity probabilities | `n = 89` Gold / `126` Full | `Dst_min MAE = 42.11 nT` (`Gold`); `P(≤−100) ROC = 0.7819, BSS = 0.1331`; `P(≤−50) ROC = 0.6554` | Empirical CDF tail (`P(≤−100) ROC = 0.6565, BSS = 0.0574`) | `7.89e-6` |
+| **4A. MO-Net** | In-cloud 5-min ICME detection (Schmitt) | `736,416` blocks (`30,064` pos) | `ROC-AUC = 0.9307` · `PR-AUC = 0.5554` · `cal_BSS = 0.2996`; **Schmitt `recall = 0.6006`, `onset = 0.5955`, `FAR = 0.0888/d`** | `3-of` single-thr baseline (`recall = 0.4454`, `FAR = 0.1572/d`) | `9.91e-9` |
+| **4B. 3DCORE** | Remaining `Bz_min` + conformal band | `196` in-domain fits | Calibrated Ridge **`MAE = 3.6947 nT`**; `[q10, q90]` band `cov = 0.806` (`med width = 10.93 nT`) | Raw Lundquist fit `6.7570 nT`; persistence `5.8648 nT` | `5.33e-15` |
+| **5. Tactical** | Hourly Kyoto Dst (`+1h / +2h / +3h / +6h / +12h`) | `57,997` test hours | `RMSE = 3.51 / 5.77 / 7.44 / 10.49 / 14.25 nT` · `TSS50 = 0.90 / 0.82 / 0.77 / 0.61 / 0.40` | Persistence `4.62 / 7.40 / 9.28 / 13.21 / 17.76 nT` | `1.18e-7` |
 
-The answer, on frozen artefacts and frozen cohorts, is that the cohort effect is about
-five times larger than the model effect, and that two of the original design targets are
-unreachable with white-light coronagraphy and no interplanetary magnetic field
-measurement.
+---
 
-## The four cells
+## 🔬 Key Scientific & Engineering Contributions in v4.8
 
-Both models are frozen. Neither was retrained for this study. All four combinations are
-reported, including the one that had never been measured: the benchmark model on the
-full cohort.
+1. **Leak-Free Operational Feature Masking (`Impact`)**: Masks `37` unservable SHARP and catalogue-only fields during both out-of-fold calibration and live browser execution (`prod_masked_oof`), achieving `3.62e-9` live Chrome parity against Python.
+2. **Causal Stateful Schmitt Trigger (`MO-Net`)**: Single source-of-truth decoder (`moSchmittStates` / `schmitt_states`) requiring 3 strictly monotonic 5-minute blocks `>= 0.9213` within a `<= 15 min` gap, holding active while `raw >= 0.5343`, and resetting across gaps `> 15 min` or backwards clocks (`min_run = 1`). Cuts test false-alarm episodes from `0.1572/day` to **`0.0888/day`** (episode-start `0.0923/day`) while increasing MC row recall by `+15.5 pp` (`0.4454 -> 0.6006`).
+3. **Conformalized 3DCORE Flux-Rope Band (`3DCORE-lite`)**: Couples the active Schmitt cloud window with bounded Levenberg–Marquardt fitting, 20-feature Ridge calibration (`MAE 3.6947 nT`), and group-OOF conformal residuals (`[-5.20, +5.73] nT`, guaranteed fallback when `n_plausible = 0`) yielding `80.6%` empirical interval coverage (`158/196` test fits, nominal 80% target) rendered live inside `#g4MoSub`.
+4. **Honest Reporting of Ceilings & Negative Controls**:
+   - Explicitly rejects replacing the 3DCORE point estimate with posterior means (`3.77–3.87 nT` calibrated test MAE vs. `3.6947 nT` lowest-cost baseline).
+   - Documents Boltzmann temperature collapse (`508/1,137` fits with `q90 - q10 <= 1e-3 nT`), Solar Cycle 25 impact calibration drift (`1.56–1.70` over-prediction during 2020–2024 inverting to `0.71` in 2026), and why `v3`'s `10.534 h` 91-event cohort (`53` shared Gold CMEs) is not directly comparable to v4 Gold (`89` CMEs).
 
-| Cohort | Model | n | MAE (h) | Median AE (h) | RMSE (h) | Bias (h) | Coverage@90 | Mean width (h) |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| full (Cycle 25) | served | 126 | 15.4713 | 12.2499 | 20.7469 | −1.4744 | 0.9206 | 74.0419 |
-| full (Cycle 25) | bench | 126 | 15.4275 | 11.0394 | 20.8825 | −1.0402 | 0.7857 | 49.2887 |
-| frozen 1:1 | served | 91 | 11.5792 | 8.8489 | 16.1284 | −1.4598 | 0.9560 | 71.4393 |
-| frozen 1:1 | bench | 91 | 10.5336 | 6.5440 | 14.7272 | −1.4055 | 0.8791 | 49.1864 |
+---
 
-Paired bootstrap, 4,000 resamples, same events for both models:
+## 📄 Academic Preprint & Figures
 
-| Cohort | ΔMAE (served − bench) | 95 % CI | p |
-|---|---:|---|---:|
-| full (n=126) | +0.0438 h | [−0.8367, +0.9117] | 0.94 |
-| frozen 1:1 (n=91) | +1.0456 h | [+0.0967, +1.9837] | 0.027 |
+The typeset technical report, benchmark tables, and 300 DPI figures live in [`paper/v4_8/`](paper/v4_8/):
+- **Academic Preprint PDF**: [`paper/v4_8/manuscript_v4.pdf`](paper/v4_8/manuscript_v4.pdf)
+- **Markdown & HTML Source**: [`paper/v4_8/manuscript_v4.md`](paper/v4_8/manuscript_v4.md), [`paper/v4_8/manuscript_v4.html`](paper/v4_8/manuscript_v4.html)
+- **Summary Tables**: [`paper/v4_8/RESULTS_TABLE.md`](paper/v4_8/RESULTS_TABLE.md)
+- **Figures**: [`fig1_tactical_transit.png`](paper/v4_8/figures/fig1_tactical_transit.png), [`fig2_mo_3dcore.png`](paper/v4_8/figures/fig2_mo_3dcore.png), [`fig3_impact_apex.png`](paper/v4_8/figures/fig3_impact_apex.png), [`fig4_browser_parity.png`](paper/v4_8/figures/fig4_browser_parity.png)
 
-**Reading:** on the full cohort the two models are statistically indistinguishable. On the
-clean subset the benchmark model is better by about one hour, with a confidence interval
-that barely excludes zero. Changing the cohort moves both models by four to five hours.
+*(The earlier HELIOS v3.4 empirical limits study remains archived under tag [`v3.4.1`](https://github.com/Zar-Manah/HELIOS-Space-Weather/releases/tag/v3.4.1) and Zenodo DOI [`10.5281/zenodo.24421551`](https://doi.org/10.5281/zenodo.24421551).)*
 
-The widely quoted 10.5 h and 15.5 h figures are therefore not evidence about model
-quality. They are evidence about cohort difficulty. The narrow benchmark interval is also
-not transportable: its coverage collapses from 0.8791 on its own cohort to 0.7857 on the
-full cohort.
+---
 
-## The two information ceilings
+## 🧪 Reproducible Verification & Build Pipeline
 
-Both were design targets. Neither is reachable, and neither has been redefined after the
-fact.
-
-| Gate | Measured | Target | Status |
-|---|---:|---:|---|
-| 90 % conformal interval width | 74.0419 h at 0.9206 coverage | 35 h at 0.88 | information-infeasible |
-| Apex Brier skill score, Dst ≤ −100 nT | 0.0768 (ROC-AUC 0.6980) | 0.25 | information-infeasible |
-
-The tightest *static* band that can reach 88 % coverage on this cohort is 69.3126 h if
-constrained to be symmetric and 64.6250 h if allowed to be asymmetric. The
-oracle-recalibrated BSS — the best score obtainable by recalibrating on the test labels
-themselves, which is not a legitimate forecast — is 0.1500, still below 0.25.
-
-With a residual dispersion of σ ≈ 15–21 h, an 88 % interval needs roughly 3.1 σ, which is
-47–65 h before any model error is added. A 35 h interval at 88 % coverage would require
-σ ≈ 11 h. The cohort does not have it.
-
-## Tactical stage
-
-Dst forecasting at L1 is a different problem, and it is where the skill actually lives:
-
-| Horizon | RMSE (nT) | Reference |
-|---|---:|---|
-| +1 h | 3.5014 | persistence 4.6172, raw ODE 4.0099 |
-| +6 h | 10.6057 | persistence 13.2073, raw ODE 11.9636 |
-| +12 h | 15.1372 | — |
-
-Adaptive conformal inference holds marginal coverage near 0.90 at every horizon
-(0.8999 at +1 h, 0.8996 at +6 h, 0.8986 at +12 h), but coverage on storm hours falls
-with lead time: 0.8983 at +1 h, 0.8004 at +6 h, 0.6625 at +12 h. The reliable horizon
-for L1-driven Dst is about three hours; beyond that only the recovery phase remains
-predictable. The strategic/tactical split is what the data supports, not a design
-preference.
-
-## Operational context, stated correctly
-
-The CCMC Earth CME Scoreboard for 2023–2024, recomputed for this study directly from the
-public API (164 closed CMEs; earliest pre-arrival submission per method):
-
-| Method | MAE (h) | CMEs |
-|---|---:|---:|
-| NOAA/SWPC ENLIL | 9.72 | 47 |
-| Ensemble ENLIL (M2M) | 10.18 | 51 |
-| Cone + HAF | 10.20 | 42 |
-| Met Office ENLIL | 10.59 | 91 |
-| M2M ENLIL | 10.74 | 153 |
-| ELEvo | 11.28 | 26 |
-| CMEFM | 11.37 | 74 |
-| BoM | 11.45 | 40 |
-| EAM | 12.04 | 58 |
-| SARM | 12.05 | 71 |
-| SIDC | 15.23 | 80 |
-
-HELIOS sits mid-table: 11.5792 h on the clean subset, 15.4713 h on the full cohort. Any
-claim that it tops this table is false.
-
-The ranking is also not like-for-like. The best entry, 9.72 h, is computed on 47 CMEs
-that NOAA chose to forecast, with human adjustment of the cone parameters before
-submission. The largest-sample entry, 10.74 h, covers 153 CMEs and is still a
-human-supervised operational product. HELIOS has no human in the loop, selects its
-features by pre-2020 out-of-fold error, and runs on one consumer CPU core.
-
-## Architecture
-
-Five stages, all local, none of them requiring a cluster:
-
-| Stage | Role | Horizon | Method |
-|---|---|---|---|
-| 1. Impact | probability that the CME reaches Earth | launch | five-member ensemble (LightGBM, XGBoost, logistic regression, a LambdaRank ranker and a physics-interaction logistic model), source-aware switch, beta calibration |
-| 2. Transit | shock arrival time | 12–150 h | LightGBM + XGBoost + ExtraTrees + ridge, blended by inverse out-of-fold MAE, fitted drag-based prior, CQR band |
-| 3. Apex | storm severity, P(Dst_min ≤ t) for t ∈ {−50, −100, −200} nT | 24–72 h | heteroscedastic gradient-boosted regressor; the probability map is chosen per threshold by pre-2020 out-of-fold Brier skill, then Platt-aligned; conformal bands |
-| 4. Magnetic obstacle | detection of an ICME/MC at L1 and extrapolation of the remaining Bz profile | 0–6 h after MO arrival | MO-Net LightGBM on 5-min OMNI windows, 3DCORE-lite constant-α Lundquist fit, Bz_min calibrator fitted out of fold |
-| 5. Tactical | Dst nowcasting at L1 | 1–12 h | Burton–O'Brien–McPherron ODE plus a gradient-boosted residual ensemble, adaptive conformal intervals |
-
-No synthetic magnetic proxy is used anywhere in the v3 pipeline. The legacy v2 proxies
-are explicitly banned by an automated test. Every merged feature carries a timestamp at
-or before the forecast time; the audit reports zero violations across 41,756 merged rows.
-
-Every stage runs on one CPU core (`n_jobs=1`). No latency figure is claimed here: this
-study measures accuracy limits, not runtime, and no timing artefact is shipped.
-
-## Quick start
+To verify the exported browser engine, parity, smoke tests, and live feeds locally (`Python 3.11+` + `Node.js` + `Chrome/Playwright`):
 
 ```bash
 pip install -r requirements.txt
 
-# Four-cell limits table (read-only, loads frozen artefacts)
-OMP_NUM_THREADS=1 KMP_DUPLICATE_LIB_OK=TRUE python3 scripts/v3_15_limits_table.py
+# 1. Core Python <-> Browser binary reader parity (40/40 checks, worst drift 7.89e-6)
+node v4_local/scripts/v4_10_parity.mjs
 
-# Gate audit: 16/20 pass, 4 expected failures (the targets the paper reports as unmet)
-OMP_NUM_THREADS=1 KMP_DUPLICATE_LIB_OK=TRUE python3 scripts/v3_10_verify_all.py
+# 2. 3DCORE Halton + Levenberg-Marquardt + conformal band parity (7 events + fallback)
+node v4_local/scripts/v4_14_parity_3dcore.mjs
 
-# Tests
-OMP_NUM_THREADS=1 KMP_DUPLICATE_LIB_OK=TRUE python3 -m unittest discover -s tests -p "test_helios_v3.py"
+# 3. Causal Schmitt hysteresis edge-case parity (10/10 cases)
+python3 v4_local/scripts/v4_24_parity_hysteresis.py
+
+# 4. Headless Chrome smoke harness + live NOAA/NASA feed check + live Impact parity
+python3 v4_local/scripts/v4_13_html_smoke.py
+python3 v4_local/scripts/v4_17_impact_live_parity.py
+python3 v4_local/scripts/v4_23_chrome_live.py
+
+# 5. Aggregate release scorecard (all_ok=true)
+python3 v4_local/scripts/v4_12_global_benchmark.py
 ```
 
-Test result: `Ran 21 tests ... OK (expected failures=2)`. The two expected failures are
-exactly the two information-infeasible gates, encoded as tests so that they cannot be
-silently "fixed" by loosening a threshold. The suite loads the frozen artefacts in
-`models/v3/`, which are included.
+Raw OMNI 5-minute `.asc` archives (`2.6 GB` total under `v4_local/data/`) are excluded from GitHub and rebuildable reproducibly via `v4_local/scripts/v4_01_fetch_sharp.py` through `v4_local/scripts/v4_11_build_html.py` (see [`v4_local/README.md`](v4_local/README.md)). Pre-built training inputs used across stages `04–07` are retained in `data/processed/`.
 
-## What is not in this package
+---
 
-- **Raw observations** — the raw archive is not shipped. The six processed
-  inputs needed to rebuild the reported tables are included in `data/processed/`
-  (111.8 MB).
-- **Legacy v2 artefacts** — the superseded models, scripts, results and figures are not
-  shipped.
+## 📚 Data Attributions & Licenses
 
-The frozen v3 artefacts are included in `models/v3/` (14 files, 72.4 MB).
+- **Data Sources**: NASA SOHO/LASCO CDAW CME Catalog, Richardson & Cane ICME Table, NASA OMNIWeb (SPDF), Kyoto WDC for Geomagnetism, NOAA SWPC RTSW/DONKI feeds, NASA SDO/HMI & JSOC SHARP.
+- **Code & Browser Bundle**: MIT License ([`LICENSE`](LICENSE)).
+- **Manuscripts, Figures & Datasets**: Creative Commons Attribution 4.0 International ([`LICENSE-DATA.md`](LICENSE-DATA.md)).
+- **Citation**: Concept DOI [`10.5281/zenodo.24215019`](https://doi.org/10.5281/zenodo.24215019) · Version 4.8.0 DOI [`10.5281/zenodo.24641650`](https://doi.org/10.5281/zenodo.24641650) · ORCID [`0009-0007-8443-8999`](https://orcid.org/0009-0007-8443-8999).
 
-The limits study lives in `paper/limits_study/`:
-
-| File | Contents |
-|---|---|
-| `manuscript_limits.md` | the study (raw markdown) |
-| `manuscript_limits.pdf` | academic preprint (typeset PDF with figures) |
-| `RESULTS_TABLE.md` | generated four-cell table |
-| `figures/` | scientific figures (four-cell scatter, conformal bands, tactical horizons) |
-
-## What this work does not claim
-
-- It does not claim state-of-the-art arrival-time accuracy.
-- It does not claim that the benchmark model is served. It is not.
-- It does not claim that the southward field can be predicted from white light.
-- It does not claim that the 35 h interval or the 0.25 BSS target are achievable.
-- It does not use synthetic data, synthetic proxies or imputed labels.
-- It does not tune any threshold against the Cycle 25 cohort.
-
-## Status
-
-Independent research study deposited on Zenodo under Concept DOI [`10.5281/zenodo.24215019`](https://doi.org/10.5281/zenodo.24215019) (Version 3.4.1: [`10.5281/zenodo.24421551`](https://doi.org/10.5281/zenodo.24421551)). Typeset academic preprint with figures is available at [`paper/limits_study/manuscript_limits.pdf`](paper/limits_study/manuscript_limits.pdf).
-
-## Data attributions
-
-- **NASA SOHO/LASCO CDAW CME Catalog** — NASA GSFC and The Catholic University of
-  America, in cooperation with ESA.
-- **Richardson & Cane ICME Table** — hosted by Caltech ASC.
-- **NASA OMNIWeb** — NASA GSFC Space Physics Data Facility.
-- **Kyoto WDC for Geomagnetism** — Dst index.
-- **NOAA SWPC** — operational RTSW plasma and magnetic field feeds.
-- **NASA SDO/HMI and JSOC SHARP** — source-region magnetism.
-- **CCMC Earth CME Scoreboard** — operational context table.
-
-## License
-
-- **Code:** MIT ([`LICENSE`](LICENSE)).
-- **Text and data compilations:** CC BY 4.0 ([`LICENSE-DATA.md`](LICENSE-DATA.md)).
+Crafted with passion in Spain.

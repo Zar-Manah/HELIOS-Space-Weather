@@ -1,38 +1,46 @@
 cff-version: 1.2.0
 message: >-
-  If you use this software or study, please cite it using the metadata from this
-  file and the Zenodo deposition.
+  If you use this software, browser cockpit, or study, please cite it using the
+  metadata from this file and the Zenodo deposition.
 title: >-
-  Zar-Manah HELIOS v3.4: Where Remote CME Forecasting Stops — An Empirical
-  Information-Ceiling Study Across Solar Cycles 23–25
+  HELIOS v4.8: A Zero-Server Self-Contained Space Weather Cockpit with
+  Schmitt-Triggered Magnetic-Obstacle Detection, Conformalized 3DCORE Bounds,
+  and Solar Cycle 25 Evaluation
 abstract: >-
-  An empirical study of the limits of remote CME arrival-time forecasting,
-  built on a frozen catalogue of 43,559 CDAW CMEs, 610 matched CME–ICME
-  associations and a held-out Solar Cycle 25 cohort. Two frozen transit models
-  are evaluated on two frozen cohorts and all four cells are reported. On the
-  full cohort (n = 126) the served and benchmark models are statistically
-  indistinguishable (15.4713 h vs 15.4275 h; paired ΔMAE = +0.0438 h, 95 % CI
-  [−0.8367, +0.9117], p = 0.94), while on the frozen one-to-one subset (n = 91)
-  both improve by four to five hours (11.5792 h vs 10.5336 h). The cohort
-  effect therefore dominates the model effect by a factor of five. Two design
-  targets are reported as information-infeasible rather than redefined: a 90 %
-  conformal interval narrower than 35 h (measured 74.0419 h at 0.9206 coverage;
-  static floor 69.3126 h symmetric, 64.6250 h asymmetric) and an Apex Brier
-  skill score above 0.25 for Dst ≤ −100 nT (measured 0.0768; oracle ceiling
-  0.1500). The operational context is recomputed directly from the CCMC Earth
-  CME Scoreboard public API and stated as a like-for-like caveat: the best
-  public entry, 9.72 h, is obtained on 47 self-selected CMEs with human
-  adjustment of the cone parameters, whereas HELIOS is fully automatic and runs
-  on a single consumer CPU core.
+  HELIOS v4.8 compiles 13 calibrated statistical and physics-hybrid space
+  weather models—spanning 22 LightGBM forests (9,250 decision trees packed into
+  3.25 MB of binary node arrays), regularized linear blends, Platt probability
+  maps, a causal Schmitt magnetic-obstacle decoder, and a Halton multi-start
+  Levenberg-Marquardt 3DCORE flux-rope solver—into a single 3.12 MB zero-server
+  HTML browser application executing live NOAA SWPC and NASA DONKI telemetry
+  in ~12.5 ms. Evaluated strictly out-of-sample on Solar Cycle 25 (2020-2026,
+  with all training frozen before 2020-01-01), HELIOS v4.8 achieves Impact
+  ROC-AUC 0.9310 (n=10,360, 37 unservable fields masked), Gold CME shock
+  transit MAE 11.32 h (n=89 vs 21.29 h physics-only DBM), Apex intense-storm
+  P(Dst <= -100 nT) ROC-AUC 0.7819 (BSS 0.1331), MO-Net Schmitt recall 0.6006
+  at 0.0888 false-alarm episodes/day across 736,416 5-minute blocks, 3DCORE
+  calibrated remaining Bz_min MAE 3.6947 nT with 80.6% conformal-widened
+  coverage (10.93 nT median width, n=196), and Tactical Kyoto Dst +1h/+6h/+12h
+  RMSE of 3.51/10.49/14.25 nT (57,997 hours). Python-to-browser parity passes
+  40/40 checks (worst drift 7.89e-6) alongside 10/10 Schmitt parity and 3.62e-9
+  live Impact parity.
 authors:
   - family-names: "Manah"
     given-names: "Zar"
     alias: "Zar-Manah"
     orcid: "https://orcid.org/0009-0007-8443-8999"
     affiliation: "Independent Researcher, Madrid, Spain"
-version: "3.4.1"
-doi: "10.5281/zenodo.24215019"
-date-released: "2026-11-21"
+version: "4.8.0"
+doi: "10.5281/zenodo.24641650"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24215019"
+    description: "Zenodo Concept DOI representing all versions of HELIOS"
+  - type: doi
+    value: "10.5281/zenodo.24641650"
+    description: "Zenodo Version 4.8.0 DOI"
+repository-code: "https://github.com/Zar-Manah/HELIOS-Space-Weather"
+date-released: "2026-11-29"
 license:
   - "MIT"
   - "CC-BY-4.0"
@@ -40,9 +48,10 @@ keywords:
   - space weather
   - coronal mass ejection
   - arrival time
+  - dst index
+  - geomagnetic storms
   - conformal prediction
-  - information ceiling
-  - reproducibility
+  - 3dcore flux rope
+  - schmitt trigger
   - solar cycle 25
-  - machine learning
-  - open science
+  - zero-server browser inference

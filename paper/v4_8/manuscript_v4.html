@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HELIOS v4.8: A Zero-Server Self-Contained Space Weather Cockpit with Schmitt-Triggered Magnetic-Obstacle Detection, Conformalized 3DCORE Bounds, and Solar Cycle 25 Evaluation</title>
+<style>
+  @page {
+    size: A4;
+    margin: 16mm 15mm 16mm 15mm;
+    @bottom-right {
+      content: counter(page);
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 8.5pt;
+      color: #475569;
+    }
+  }
+  body {
+    font-family: 'Times New Roman', Times, 'Liberation Serif', serif;
+    font-size: 9.6pt;
+    line-height: 1.38;
+    color: #111827;
+    background: #ffffff;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    border-bottom: 1.5pt solid #0f172a;
+    padding-bottom: 5px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.8pt;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  h1 {
+    font-size: 16.5pt;
+    font-weight: bold;
+    text-align: center;
+    line-height: 1.24;
+    margin: 0 0 10px 0;
+    color: #0b192c;
+  }
+  .authors {
+    text-align: center;
+    font-size: 10.8pt;
+    font-weight: bold;
+    margin-bottom: 2px;
+  }
+  .affiliation {
+    text-align: center;
+    font-size: 8.8pt;
+    color: #334155;
+    font-style: italic;
+    margin-bottom: 3px;
+  }
+  .doi-badge {
+    text-align: center;
+    font-size: 8.3pt;
+    color: #0369a1;
+    margin-bottom: 14px;
+  }
+  .abstract-box {
+    background: #f8fafc;
+    border-top: 1pt solid #cbd5e1;
+    border-bottom: 1pt solid #cbd5e1;
+    padding: 9px 14px;
+    margin: 0 4px 14px 4px;
+    font-size: 8.8pt;
+  }
+  .abstract-title {
+    font-weight: bold;
+    text-transform: uppercase;
+    font-size: 8.3pt;
+    letter-spacing: 0.8px;
+    margin-bottom: 4px;
+    color: #0f172a;
+  }
+  .keywords {
+    margin-top: 6px;
+    font-size: 8.2pt;
+    color: #334155;
+  }
+  .content {
+    column-count: 2;
+    column-gap: 18px;
+    text-align: justify;
+  }
+  h2 {
+    font-size: 10.4pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-top: 11px;
+    margin-bottom: 4px;
+    border-bottom: 0.5pt solid #cbd5e1;
+    padding-bottom: 2px;
+    color: #0f172a;
+    break-after: avoid;
+  }
+  h3 {
+    font-size: 9.6pt;
+    font-weight: bold;
+    margin-top: 8px;
+    margin-bottom: 3px;
+    color: #1e293b;
+    break-after: avoid;
+  }
+  p {
+    margin: 0 0 6px 0;
+  }
+  ul {
+    margin: 2px 0 6px 0;
+    padding-left: 16px;
+  }
+  li {
+    margin-bottom: 2.5px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.7pt;
+    margin: 8px 0 10px 0;
+    break-inside: avoid;
+  }
+  .full-width {
+    column-span: all;
+    margin: 10px 0;
+    break-inside: avoid;
+  }
+  th, td {
+    border-top: 0.5pt solid #cbd5e1;
+    border-bottom: 0.5pt solid #cbd5e1;
+    padding: 3.5px 4.5px;
+    text-align: left;
+  }
+  th {
+    background: #f1f5f9;
+    font-weight: bold;
+    color: #0f172a;
+  }
+  td.num, th.num {
+    text-align: right;
+  }
+  .figure-block {
+    column-span: all;
+    margin: 10px 0 12px 0;
+    text-align: center;
+    break-inside: avoid;
+  }
+  .figure-block img {
+    width: 98%;
+    max-width: 100%;
+    border: 0.5pt solid #e2e8f0;
+  }
+  .caption {
+    font-size: 8.1pt;
+    color: #334155;
+    text-align: justify;
+    margin-top: 4px;
+    line-height: 1.32;
+  }
+  code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 8.2pt;
+    background: #f1f5f9;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <span>Zar-Manah Space Weather · HELIOS v4.8.0 Technical Study</span>
+    <span>Held-Out Solar Cycle 25 Evaluation (2020–2026)</span>
+  </div>
+
+  <h1>HELIOS v4.8: A Zero-Server Self-Contained Space Weather Cockpit with Schmitt-Triggered Magnetic-Obstacle Detection, Conformalized 3DCORE Bounds, and Solar Cycle 25 Evaluation</h1>
+
+  <div class="authors">Zar Manah</div>
+  <div class="affiliation">Independent Researcher, Madrid, Spain · ORCID: 0009-0007-8443-8999</div>
+  <div class="doi-badge">Concept DOI: 10.5281/zenodo.24215019 · Version 4.8.0 DOI: 10.5281/zenodo.24641650 · github.com/Zar-Manah/HELIOS-Space-Weather</div>
+
+  <div class="abstract-box">
+    <div class="abstract-title">Abstract</div>
+    Operational space weather pipelines routinely depend on server-side simulation clusters or local Python inference bridges that separate probabilistic forecast products from end users. We present <strong>HELIOS v4.8</strong>, a completely server-less, single-file browser architecture (<code>3.12 MB</code> standalone HTML) that compiles 13 calibrated statistical and physics-hybrid models—spanning 22 gradient-boosted forests (<code>9,250</code> decision trees packed into <code>3.25 MB</code> of binary node arrays), regularized linear blends, Platt probability maps, and an interactive Lundquist flux-rope optimizer—into client-side JavaScript without sacrificing numerical fidelity. Evaluated strictly out-of-sample across Solar Cycle 25 (<code>2020–2026</code>, with all training frozen prior to <code>2020-01-01</code>), HELIOS v4.8 unifies five stages: (1) coronagraphic Earth-impact probability (<code>ROC-AUC = 0.9310</code>, <code>PR-AUC = 0.2406</code>, <code>BSS = 0.0886</code>, <code>n = 10,360</code>) with <code>37</code> unservable catalog and SHARP columns masked at both calibration and serving; (2) CME shock transit timing (<code>MAE = 11.32 h</code>, <code>RMSE = 15.07 h</code>, <code>P90 |err| = 23.29 h</code> on <code>n = 89</code> Gold events vs. <code>21.29 h</code> physics-only DBM); (3) peak storm severity (<code>Dst_min MAE = 42.11 nT</code> on Gold; <code>P(Dst &le; &minus;100 nT)</code> <code>ROC-AUC = 0.7819</code>, <code>BSS = 0.1331</code>); (4) a stateful, gap-aware <strong>causal Schmitt decoder</strong> for 5-minute L1 magnetic-cloud entry (<code>ROC-AUC = 0.9307</code>, raising row recall from <code>0.4454</code> to <code>0.6006</code> while cutting false-alarm episodes from <code>0.1572</code> to <code>0.0888/day</code>) tightly coupled to conformalized <strong>3DCORE-lite</strong> <code>Bz_min</code> extrapolation (<code>MAE = 3.69 nT</code> vs. <code>5.86 nT</code> persistence, <code>80.6%</code> interval coverage at <code>10.93 nT</code> median width); and (5) tactical L1-to-Dst nowcasting (<code>+1h RMSE = 3.51 nT</code>, <code>TSS50 = 0.901</code>, degrading to <code>10.49 nT</code> at <code>+6h</code> and <code>14.25 nT</code> at <code>+12h</code> across <code>57,997</code> test hours). Differential verification across <code>40/40</code> exported tensors confirms Python-to-browser drift below <code>7.89&times;10<sup>&minus;6</sup></code> (<code>5.33&times;10<sup>&minus;15</sup></code> for 3DCORE Ridge), <code>10/10</code> exact Schmitt state parity, and <code>12.5 ms</code> live Chrome inference latency. Negative results, Solar Cycle 25 calibration drift (<code>1.70</code> in 2024 vs. <code>0.71</code> in 2026), and Boltzmann posterior collapse inside 3DCORE (<code>508/1,137</code> fits) are reported explicitly.
+    <div class="keywords"><strong>Keywords:</strong> space weather, coronal mass ejection, geomagnetic storm, Dst index, magnetic cloud, 3DCORE flux rope, Schmitt hysteresis, conformal prediction, Solar Cycle 25</div>
+  </div>
+
+  <div class="content">
+    <h2>1. Introduction &amp; Zero-Server Architecture</h2>
+    <p>In HELIOS v3.4 (Concept DOI <code>10.5281/zenodo.24215019</code>), full calibrated machine-learning inference required launching a local Python HTTP bridge wrapping 72.4 MB of <code>.joblib</code> models, while standalone browser execution fell back to physics-only heuristics. HELIOS v4.8 removes this barrier entirely. All 22 LightGBM ensembles (<code>9,250</code> trees total: <code>150</code> Impact, <code>2,500</code> Apex, <code>6,000</code> Tactical, and <code>600</code> MO-Net trees stored in compact little-endian float32 node arrays in <code>forest.bin</code>), regularized linear calibrators, empirical tail distributions, conformal quantiles, the Halton multi-start Levenberg–Marquardt optimizer (<code>engine/three_dcore.js</code>), and the causal Schmitt state decoder (<code>engine/mo_hysteresis.js</code>) travel gzip-compressed inside <code>&lt;script id="heliosArtefacts"&gt;</code> within a single file, <code>Zar-Manah_HELIOS.html</code> (<code>3,118,560</code> bytes).</p>
+    <p>When opened in any modern browser, the cockpit fetches public CORS-enabled telemetry streams from NOAA SWPC (<code>RTSW 1-min mag/wind</code>, <code>ACE</code> fallbacks, Kyoto/Burton–Wang real-time Dst bridge, <code>Kp</code>, <code>F10.7</code>, <code>SSN</code>, GOES X-rays, <code>&ge;10 MeV</code> protons, solar regions, and edited events) alongside NASA DONKI CME catalogues (surfacing official <code>cmeAnalyses[].enlilList</code> runs strictly as a visual reference without leaking them into predictions).</p>
+
+    <h2>2. Data Provenance &amp; Anti-Leakage Discipline</h2>
+    <p>Every model split enforces chronological separation at <code>2020-01-01 00:00:00 UTC</code>, isolating <strong>Solar Cycle 25 (2020–2026)</strong> as an untouched forward test set with zero post-2020 threshold tuning:</p>
+    <ul>
+      <li><strong>OMNI 5-minute Solar Wind</strong>: <code>3,050,496</code> rows spanning 1998–2026 (<code>99.99997%</code> 5-min regularity, <code>135</code> causal trailing features, <code>0</code> interpolated future targets, <code>0.58%</code> missing 1 h target rate).</li>
+      <li><strong>CME–ICME Catalogue</strong>: <code>610</code> quality-audited events (<code>325</code> Gold, <code>45</code> Filtered Candidate, <code>240</code> Reject), isolating <code>89</code> Gold test ICMEs in 2020–2026 with physical speed–transit coupling (<code>corr(log v, T) = &minus;0.6463</code> vs. <code>&minus;0.0109</code> in filtered candidates).</li>
+      <li><strong>JSOC SHARP Magnetograms</strong>: <code>220,718</code> vector records covering <code>2,577</code> active regions (2010–2026), reaching <code>90.5%</code> coverage on Cycle 25 Earth-impacting events.</li>
+      <li><strong>Train–Serve Masking</strong>: Because <code>37</code> catalogue-only and delayed SHARP columns are unavailable at launch, Stage 1 hides those exact <code>37</code> fields during both OOF calibration and live browser assembly (<code>prod_masked_oof</code>).</li>
+    </ul>
+
+    <div class="figure-block">
+      <img src="figures/fig1_tactical_transit.png" alt="Figure 1: Tactical Dst and CME Transit">
+      <div class="caption"><strong>Figure 1.</strong> Held-out Solar Cycle 25 performance (2020–2026). <em>(A)</em> Tactical hourly Kyoto <code>Dst</code> RMSE degradation across +1h to +12h (n = 57,997 hours) alongside storm-hour RMSE (<code>Dst &le; &minus;50 nT</code>) and True Skill Statistic (<code>TSS50</code>). <em>(B)</em> Predicted vs. observed shock transit time on the held-out Gold cohort (n = 89), colored by coronagraph linear speed <code>v_lin</code>, reducing MAE from 21.29 h (physics-only DBM) and 28.43 h (persistence) to 11.32 h.</div>
+    </div>
+
+    <h2>3. Five-Stage Cycle 25 Results</h2>
+
+    <h3>3.1 Stage 1 — Earth-Impact Probability (Impact)</h3>
+    <p>Across <code>10,360</code> Cycle 25 CME launches (<code>126</code> hits), the logit blend of masked logistic regression and LightGBM with Platt alignment yields <code>ROC-AUC = 0.9310</code>, <code>PR-AUC = 0.2406</code>, and <code>BSS = 0.0886</code> (surpassing v3's <code>0.8931 / 0.2185 / 0.0740</code> on n = 9,296). Operational watch alerts (<code>tau_watch = 0.1587</code>) achieve <code>0.3031</code> precision and <code>0.4350</code> recall (1.96% trigger rate), while high-confidence alerts (<code>tau_high = 0.4797</code>) achieve <code>0.5000</code> precision (0.39% trigger rate).</p>
+    <p>Yearly stratification (Figure 3A) exposes cycle-dependent probability drift: calibration ratios (pred/obs) sit at <code>1.49–1.70</code> throughout solar rise/maximum (2020–2024) before reversing to <code>1.15</code> in 2025 and <code>0.71</code> in 2026. Rather than fitting hindsight scalers (a retrospective oracle scaler <code>k = 0.708</code> would lift BSS to <code>0.1305</code>), HELIOS v4.8 leaves this non-stationarity unadjusted and documents it openly.</p>
+
+    <h3>3.2 Stage 2 — CME Shock Transit Time (Transit)</h3>
+    <p>Blending physics-regularized Huber (<code>11.65 h</code> MAE) and kinematic ridge regression (<code>11.05 h</code> MAE) in log-transit space achieves <strong><code>MAE = 11.32 h</code></strong> (<code>RMSE = 15.07 h</code>, bias <code>+1.08 h</code>, <code>P90 |err| = 23.29 h</code>) on the <code>89</code> Gold events (Figure 1B), beating standalone physics DBM (<code>21.29 h</code> MAE) and ballistic persistence (<code>28.43 h</code> MAE). Stratified Conformalized Quantile Regression adds speed-conditioned residual bounds (<code>q90 = 23.79 h</code> for <code>v &ge; 800 km/s</code>; <code>24.65 h</code> slower; <code>24.72 h</code> pooled). Consistent with our anti-cherry-picking policy, we note that the <code>10.534 h</code> v3 benchmark number covered 91 events sharing only 53 Gold CMEs and cannot be compared directly.</p>
+
+    <h3>3.3 Stage 3 — Storm Peak Severity (Apex)</h3>
+    <p>Launch-time regression of final geomagnetic storm intensity remains bounded by unseen interplanetary magnetic field twist: <code>Dst_min MAE = 42.11 nT</code> on Gold n = 89 (<code>39.07 nT</code> on all 126 test impacts). Replacing empirical CDF exceedance with L2-regularized binary classifiers plus OOF Platt alignment substantially strengthens severity ranking (Figure 3B): <code>P(Dst &le; &minus;50 nT)</code> climbs from <code>ROC-AUC = 0.5877</code> (<code>BSS 0.0093</code>) to <code>0.6554</code> (<code>BSS 0.0666</code>); <code>P(Dst &le; &minus;100 nT)</code> rises from <code>0.6565</code> (<code>BSS 0.0574</code>) to <strong><code>0.7819</code></strong> (<code>BSS 0.1331</code>, <code>PR-AUC 0.4827</code>); and <code>P(Dst &le; &minus;200 nT)</code> reaches <code>0.8097</code>. Auxiliary heads forecast peak <code>B_max</code> (<code>6.80 nT</code> MAE, conformal <code>q90 = 10.90 nT</code>), <code>P_dyn,max</code> (<code>6.79 nPa</code> MAE), <code>V_max</code> (<code>114.0 km/s</code> MAE), and storm duration (<code>10.93 h</code> MAE).</p>
+
+    <div class="figure-block">
+      <img src="figures/fig2_mo_3dcore.png" alt="Figure 2: Schmitt Decoder and 3DCORE Band">
+      <div class="caption"><strong>Figure 2.</strong> Stage 4 Magnetic Obstacle pipeline on Solar Cycle 25. <em>(A)</em> Pre-2020 calibrated Schmitt <code>stay</code> sweep evaluated out-of-sample across <code>736,416</code> 5-minute OMNI blocks: adopting <code>stay = 0.5343</code> alongside 3-sample strictly increasing entry (<code>enter = 0.9213</code>, gap reset &gt; 15 min) meets the <code>0.10/day</code> FAR budget (<code>0.0888 ep/day</code> vs. <code>0.1572/day</code> single-threshold baseline) while boosting MC row recall from <code>0.4454</code> to <code>0.6006</code>. <em>(B)</em> <code>3DCORE-lite</code> Ridge-calibrated <code>Bz_min</code> point predictions (<code>MAE = 3.69 nT</code> on n = 196 in-domain fits) and widened conformal+posterior bounds (<code>cov = 0.806</code>, median width <code>10.93 nT</code>).</div>
+    </div>
+
+    <h3>3.4 Stage 4 — Causal Schmitt MO-Net &amp; Conformalized 3DCORE-lite</h3>
+    <p>Scored over <code>736,416</code> 5-minute OMNI blocks (<code>30,064</code> inside ICME magnetic clouds), MO-Net achieves <code>ROC-AUC = 0.9307</code> and <code>PR-AUC = 0.5554</code>. An out-of-sample Platt map fitted on 2016–2019 (<code>a = 1.1446</code>, <code>b = &minus;2.7192</code>) corrects class-weight inflation (calibration ratio <code>4.83 &rarr; 1.33</code>, lifting test <code>BSS</code> from <code>&minus;1.3688</code> to <code>+0.2996</code>).</p>
+    <p>To prevent single-threshold flickering while enforcing causal consistency across Python evaluation and browser UI execution, HELIOS v4.8 deploys a unified stateful Schmitt trigger (<code>engine/mo_hysteresis.js</code> / <code>schmitt_states()</code>). Entry requires three strictly monotonic 5-minute samples <code>&ge; 0.9213</code> within a 15 min span; active episodes hold while raw score stays <code>&ge; 0.5343</code> and reset across telemetry gaps &gt; 15 min or non-monotonic timestamps. Evaluated identically with <code>min_run = 1</code>, Cycle 25 in-cloud recall jumps from <code>0.4454</code> to <strong><code>0.6006</code></strong>, onset recall rises from <code>0.5843</code> to <code>0.5955</code>, and false-alarm episodes halve from <code>0.1572/day</code> to <strong><code>0.0888/day</code></strong> (episode-start FAR <code>0.0923/day</code>), trading raw row precision from <code>0.6146</code> to <code>0.5132</code> (Figure 2A).</p>
+    <p>Triggered directly by the active Schmitt episode (<code>run3DCore</code>), <code>3DCORE-lite</code> searches 4 legacy axes plus top-12 basins from a 96-point Halton screen under bounded Levenberg–Marquardt optimization. A group-OOF Ridge calibrator across 20 rope and sheath features cuts test remaining-<code>Bz_min</code> MAE from <code>6.7570 nT</code> (uncalibrated fit) and <code>5.8648 nT</code> (persistence) to <strong><code>3.6947 nT</code></strong> (<code>n = 196</code>; median AE across 20/35/50% observed cloud fractions: <code>2.82 / 3.00 / 2.86 nT</code>). Notably, Boltzmann weighting at <code>T = max(0.02 * cost_min, 10<sup>&minus;9</sup>)</code> concentrates posterior mass on one basin in <code>508/1,137</code> catalogue fits (median ensemble spread <code>0.0009 nT</code> on parquet fits, <code>0.036</code> raw coverage). Combining ensemble percentiles with group-OOF conformal residuals (<code>[&minus;5.20, +5.73] nT</code>) and an explicit conformal fallback when <code>n_plausible = 0</code> achieves <strong><code>80.6%</code> test coverage</strong> (<code>158/196</code>, median width <code>10.93 nT</code>; Figure 2B), right on the nominal <code>80%</code> <code>[q10, q90]</code> target.</p>
+
+    <h3>3.5 Stage 5 — Tactical Hourly L1 &rarr; Dst (+1h .. +12h)</h3>
+    <p>Evaluated across <code>57,997</code> Cycle 25 hours (Figure 1A), 3-member GBDT residual ensembles achieve strong short-lead skill followed by predictable decorrelation once L1 plasma memory decays beyond 3 h: <code>+1h RMSE = 3.514 nT</code> (<code>MAE 2.302</code>, <code>skill 0.421</code>, <code>storm50 8.682</code>, <code>TSS50 0.901</code>, <code>q90 = 4.46 nT</code>), <code>+2h = 5.775 nT</code> (<code>TSS50 0.824</code>), <code>+3h = 7.439 nT</code> (<code>TSS50 0.766</code>), <code>+6h = 10.489 nT</code> (<code>storm50 33.250</code>, <code>TSS50 0.613</code>), and <code>+12h = 14.250 nT</code> (<code>storm50 52.536</code>, <code>TSS50 0.395</code>).</p>
+
+    <div class="figure-block">
+      <img src="figures/fig3_impact_apex.png" alt="Figure 3: Impact Solar-Cycle Drift and Apex Skill">
+      <div class="caption"><strong>Figure 3.</strong> Probability calibration and severity discrimination (2020–2026). <em>(A)</em> Annual Earth-impact rate vs. predicted probability illustrating Solar Cycle 25 non-stationarity (over-prediction ratio 1.5–1.7 in 2020–2024 inverting to 0.71 in 2026). <em>(B)</em> Apex binary severity classification (<code>apex_l2</code> + Platt) outperforming raw residual CDF tail estimates across moderate, intense, and extreme Dst storm thresholds.</div>
+    </div>
+
+    <div class="full-width">
+      <table>
+        <thead>
+          <tr>
+            <th>Stage</th>
+            <th>Engine / Product</th>
+            <th class="num">Test n</th>
+            <th>Primary Metric (Held-Out 2020–2026)</th>
+            <th>Baseline / Reference</th>
+            <th class="num">JS Drift</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>Impact (LR+LGBM Blend)</td>
+            <td class="num">10,360</td>
+            <td>ROC 0.9310 · PR 0.2406 · BSS 0.0886</td>
+            <td>v3 ROC 0.8931 · BSS 0.0740</td>
+            <td class="num">1.15e-9</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>Transit (DBM+Kin Blend)</td>
+            <td class="num">89 Gold</td>
+            <td>MAE 11.32 h · RMSE 15.07 h · P90 23.29 h</td>
+            <td>Physics DBM 21.29 h · Ballistic 28.43 h</td>
+            <td class="num">1.07e-13</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>Apex (Severity L2 + Aux)</td>
+            <td class="num">89 / 126</td>
+            <td>Dst_min MAE 42.1 nT · P(&le;&minus;100) ROC 0.7819</td>
+            <td>CDF ROC 0.6565 · BSS 0.0574</td>
+            <td class="num">7.89e-6</td>
+          </tr>
+          <tr>
+            <td>4A</td>
+            <td>MO-Net Schmitt Trigger</td>
+            <td class="num">736,416</td>
+            <td>ROC 0.9307 · Recall 0.6006 · FAR 0.0888/d</td>
+            <td>3-of base Recall 0.4454 · FAR 0.1572/d</td>
+            <td class="num">9.91e-9</td>
+          </tr>
+          <tr>
+            <td>4B</td>
+            <td>3DCORE-lite + Conformal</td>
+            <td class="num">196 fits</td>
+            <td>Bz_min MAE 3.69 nT · Band cov 0.806 (10.9 nT)</td>
+            <td>Raw fit 6.76 nT · Persistence 5.86 nT</td>
+            <td class="num">5.33e-15</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>Tactical Dst (+1h / +6h / +12h)</td>
+            <td class="num">57,997 h</td>
+            <td>RMSE 3.51 / 10.49 / 14.25 nT · TSS50 0.90 / 0.61 / 0.39</td>
+            <td>Persist 4.62 / 13.21 / 17.76 nT</td>
+            <td class="num">1.18e-7</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>4. Parity Audit &amp; Negative Controls</h2>
+    <p>Before replacing any served engine, candidates must beat the frozen baseline on both pre-2020 OOF and 2020–2026 test cohorts. Under this rule, <code>v4_3dcore_experiment.json</code> rejected substituting posterior-mean point estimates (<code>3.77–3.87 nT</code> calibrated test MAE vs. <code>3.6947 nT</code> legacy lowest-cost fit), confining multi-start Halton basins strictly to uncertainty bands.</p>
+    <p>Across the shipped browser bundle (<code>3,118,560</code> bytes), automated differential tests verify exact numerical reproducibility: <code>40/40</code> parity checks pass with zero skipped heads (worst float32 tree-reader drift <code>7.89&times;10<sup>&minus;6</sup></code> on <code>apex.depth</code>, Figure 4); <code>10/10</code> synthetic sequence tests lock Schmitt hysteresis semantics (including clock reversals); <code>3DCORE</code> passes 7-event + conformal band JS parity (worst <code>|dBz_min| = 0.0013 nT</code>, <code>|dband| = 0.6702 nT</code>); live Chrome execution on public NOAA/NASA feeds logs <code>0</code> console/network errors at <code>12.5 ms</code> median latency; and end-to-end live Impact feature assembly matches Python to <code>3.62&times;10<sup>&minus;9</sup></code>.</p>
+
+    <div class="figure-block">
+      <img src="figures/fig4_browser_parity.png" alt="Figure 4: 40/40 Browser Parity Verification">
+      <div class="caption"><strong>Figure 4.</strong> Maximum absolute difference <code>max|JS &minus; Python|</code> across all 40 exported inference heads comparing native scikit-learn/LightGBM outputs against the gzipped browser binary tree reader. Every served target falls well inside the <code>10<sup>&minus;5</sup></code> float32 tolerance ceiling.</div>
+    </div>
+
+    <h2>5. Scientific Limitations &amp; Outlook</h2>
+    <p>Three boundaries remain clear avenues for future work beyond v4.8: (1) launch-time CME forecasting without multi-view 3D coronagraphic reconstruction or coronal/L5 magnetograms cannot break the <code>~10 h</code> transit floor or deterministically foresee flux-rope <code>Bz</code> orientation; (2) <code>3DCORE-lite</code> currently widens a collapsed Boltzmann posterior using global conformal quantiles rather than fitting an expanding elliptical torus with heteroscedastic residual regression conditioned on <code>frac_fit</code> and <code>rmse_fit</code>; and (3) extending L1-to-Dst skill at +6h..+12h and compensating Solar Cycle 25 impact-calibration drift will require sequence models directly ingesting sheath signatures and slow-varying solar-activity proxies.</p>
+
+    <h2>6. Availability &amp; Licensing</h2>
+    <p>All code, export scripts, and pre-compiled browser bundles are distributed under the <strong>MIT License</strong> (<code>github.com/Zar-Manah/HELIOS-Space-Weather</code>). Compiled documentation, figures, and benchmark records are licensed under <strong>CC BY 4.0</strong> and archived on Zenodo under Concept DOI <code>10.5281/zenodo.24215019</code> (Version 4.8.0 DOI: <code>10.5281/zenodo.24641650</code>). Observational inputs originate from NASA SOHO/LASCO CDAW, Richardson &amp; Cane, NASA OMNIWeb, Kyoto WDC, NOAA SWPC, and NASA SDO/HMI JSOC SHARP.</p>
+  </div>
+</body>
+</html>

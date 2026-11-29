@@ -1,0 +1,37 @@
+{
+  "tiers": {
+    "gold": 325,
+    "reject": 240,
+    "filtered_candidate": 45
+  },
+  "all": {
+    "gold": {
+      "n": 325,
+      "corr_logv_T": -0.6915870518289732,
+      "transit_mae_h": null,
+      "transit_median_h": 66.24861111111112
+    },
+    "filtered_candidate": {
+      "n": 45,
+      "corr_logv_T": -0.26162323410796,
+      "transit_mae_h": 11.362782899660232,
+      "transit_median_h": 90.19833333333334
+    }
+  },
+  "test": {
+    "gold": {
+      "n": 89,
+      "corr_logv_T": -0.646303614646145,
+      "transit_mae_h": null,
+      "transit_median_h": 65.71388888888889
+    },
+    "filtered_candidate": {
+      "n": 14,
+      "corr_logv_T": -0.010877689909941469,
+      "transit_mae_h": 11.418982957272258,
+      "transit_median_h": 88.60277777777779
+    }
+  },
+  "retained_corr_logv_T": -0.5650838500327321,
+  "rejected_test": 23
+}

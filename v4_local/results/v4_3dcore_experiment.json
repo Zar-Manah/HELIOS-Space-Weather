@@ -1,0 +1,130 @@
+{
+  "version": "v5",
+  "generated_at": "2026-11-28",
+  "rule": "an experiment is only adopted when it improves OOF pre-2020 AND test 2020-2026 on the served quantity; otherwise it is rejected and recorded here",
+  "parity_fix_note": "fit_flux_rope() now drops non-finite rows and strides windows to <=150 samples exactly like tdFitFluxRope(); this was already the behaviour of the SERVED browser engine in v4.8, the Python trainer was the side that disagreed",
+  "same_rows_ab": {
+    "rows_served_both": 884,
+    "train_pre2020": 688,
+    "test_2020_2026": 196,
+    "variants": {
+      "legacy_best": "lowest-cost fit of the four legacy starts (2 axes x 2 helicities) - the v4.8 served point, adopted",
+      "legacy_mean": "cost-weighted posterior mean over the legacy candidates",
+      "all_mean": "cost-weighted posterior mean over legacy + 12 Halton basins"
+    },
+    "raw_mae_nT": {
+      "legacy_best": {
+        "train": 7.1357,
+        "test": 6.757
+      },
+      "legacy_mean": {
+        "train": 5.3268,
+        "test": 5.7487
+      },
+      "all_mean": {
+        "train": 5.5136,
+        "test": 5.6082
+      }
+    },
+    "calibrated_mae_nT_ridge_refit_on_train": {
+      "legacy_best": {
+        "train": 3.5117,
+        "test": 3.6947
+      },
+      "legacy_mean": {
+        "train": 3.4274,
+        "test": 3.7714
+      },
+      "all_mean": {
+        "train": 3.5233,
+        "test": 3.8731
+      }
+    },
+    "persistence_test_mae_nT": 5.8648
+  },
+  "decisions": {
+    "point_estimate_posterior_mean": {
+      "status": "rejected",
+      "reason": "the posterior means halve the RAW extrapolation error but the refitted calibrator serves worse on 2020-2026 (legacy_mean 3.7714, all_mean 3.8731) than the legacy best fit (3.6947); the rule requires the served quantity to improve on both splits"
+    },
+    "point_estimate_legacy_best": {
+      "status": "adopted_unchanged",
+      "reason": "wins the calibrated test MAE and keeps the served point identical to v4.8; the Halton exploration is not allowed to move it"
+    },
+    "halton_multi_start_ensemble": {
+      "status": "adopted_for_band_only",
+      "reason": "96-point Halton screen + top-12 diverse LM(30) basins feed the cost-weighted posterior; the point estimate never reads them"
+    },
+    "band_q10_q90": {
+      "status": "adopted",
+      "test_rows": 196,
+      "ensemble_only_coverage": 0.179,
+      "served_coverage_conformal_widened": 0.862,
+      "median_width_nT": 11.63,
+      "conformal_residuals_q10_q90_nT": [
+        -5.199832565123181,
+        5.729074137890473
+      ],
+      "contains_point": true,
+      "note": "the rope posterior alone is overconfident; the conformal residuals of the served calibrator are required, and the band is widened to always contain the served point"
+    }
+  },
+  "mo_hysteresis": {
+    "status": "adopted",
+    "rule": "enter: 3 consecutive raw>=enter; stay: active while raw>=stay; reset after gap>15min",
+    "enter": 0.9212831602798327,
+    "stay": 0.534344232962303,
+    "gap_min": 15,
+    "min_run": 1,
+    "decoder_source": "engine/mo_hysteresis.js (inlined into the served HTML; loaded verbatim by scripts/v4_24_parity_hysteresis.py)",
+    "supersedes": "the old '3x>=enter OR 2x>=stay' rule: enter==stay collapsed it to two rows, the stateless stay branch could OPEN an episode, min_run=3 discarded ticks the browser alerted on, and prevRaw(k) treated rows separated by a data gap as consecutive",
+    "test_2020_2026": {
+      "baseline_single_threshold": {
+        "precision_rows": 0.6146,
+        "recall_rows": 0.4454,
+        "far_rows": 0.0119,
+        "far_episodes_per_day": 0.1572,
+        "far_start_episodes_per_day": 0.158,
+        "onset_recall": 0.5843
+      },
+      "adopted": {
+        "precision_rows": 0.5132,
+        "recall_rows": 0.6006,
+        "far_rows": 0.0242,
+        "far_episodes_per_day": 0.0888,
+        "far_start_episodes_per_day": 0.0923,
+        "onset_recall": 0.5955
+      }
+    },
+    "train_pre2020": {
+      "adopted": {
+        "precision_rows": 0.6866,
+        "recall_rows": 0.7279,
+        "far_rows": 0.0157,
+        "far_episodes_per_day": 0.0564,
+        "far_start_episodes_per_day": 0.0576,
+        "onset_recall": 0.5546
+      },
+      "baseline_single_threshold": "not persisted by the trainer (only baseline_test is stored)"
+    },
+    "acceptance": "test recall 0.4454->0.6006, onset recall 0.5843->0.5955, episode FAR/day 0.1572->0.0888; accepted=True",
+    "roadmap_gap": "the absolute FAR/day target 0.10 is met on test (0.0888) and train (0.0564). Row FAR rises (0.0119->0.0242) and is reported explicitly; min_run=1 no longer hides active ticks.",
+    "decoder_scope": "no fixed lookback in the served decoder: the walk-back stops at the first raw < stay or at a gap > gap_min, which bounds the current episode exactly",
+    "monotonic_times": "the enter triple requires strictly increasing timestamps (t[i] > t[i-1] > t[i-2]); a backwards jump resets the state and can never complete an episode (parity case backwards_time now 0010)",
+    "served_onset": "run3DCore() takes the onset from moSchmittStates() over the current episode when opts.threshold is absent; the legacy threshold+bridge=6 walk remains only for deterministic harnesses (smoke fit uses opts.threshold=0)",
+    "audit_v5_2_fixes": {
+      "mo_raw_cache": "invalidated on every liveMinute5 rebuild and seeded with the exact raw reported as p_mc_raw",
+      "frame_context": "columns and rotation cached per rows array (WeakMap), so a cold Schmitt scan no longer recomputes them per row",
+      "enlil_tolerance": "one 3 h tolerance for matched_launch and the HELIOS delta; the shared ref is a copy, enlil_runs is never annotated",
+      "standalone_reset": "clears mcRopeBand, enlil, enlilDeltaH and the g3Enlil DOM text",
+      "smoke_ui": "frac_observed reaches the DOM (63% on the synthetic rope) and an unmatched ENLIL run names its CME launch"
+    }
+  },
+  "posterior_temperature": {
+    "rule": "max(0.02*cost_min,1e-9) (Python trainer and served JS, unchanged)",
+    "status": "served_unchanged / documented limitation",
+    "diagnostic": "Boltzmann weights concentrate on the lowest-cost rope basin: 508/1137 cached 3DCORE fits have q90-q10<=1e-3 nT. On the 196-row band test the ensemble alone covers 0.179; the conformal-widened served band covers 0.862 at median width 11.63 nT. The served band is the union of both sources, so its calibration comes from the conformal residuals.",
+    "why_not_changed": "no OOF+test experiment showed a win for the served band from a hotter posterior; changing it would move a verified served quantity. tdBand() now exposes sources/fallback and never returns null when n_plausible==0.",
+    "parity_note": "worst |dBand|=0.6702 nT on CDAW-20050516, inside the 0.6 nT + 1% tolerance; same LM algorithm on both sides, different linear algebra."
+  }
+}

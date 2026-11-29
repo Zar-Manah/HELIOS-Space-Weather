@@ -1,0 +1,31 @@
+{
+  "forest_bytes": 3248756,
+  "manifest_bytes": 85264,
+  "parity_bytes": 4574833,
+  "n_models": 13,
+  "n_forests": 22,
+  "trees": {
+    "impact_gb": 150,
+    "apex_mu": 500,
+    "apex_pdyn_max": 500,
+    "apex_v_max": 500,
+    "apex_storm_duration": 500,
+    "apex_bmag": 500,
+    "tactical_h1_m0": 400,
+    "tactical_h1_m1": 400,
+    "tactical_h1_m2": 400,
+    "tactical_h2_m0": 400,
+    "tactical_h2_m1": 400,
+    "tactical_h2_m2": 400,
+    "tactical_h3_m0": 400,
+    "tactical_h3_m1": 400,
+    "tactical_h3_m2": 400,
+    "tactical_h6_m0": 400,
+    "tactical_h6_m1": 400,
+    "tactical_h6_m2": 400,
+    "tactical_h12_m0": 400,
+    "tactical_h12_m1": 400,
+    "tactical_h12_m2": 400,
+    "mo_clf": 600
+  }
+}
