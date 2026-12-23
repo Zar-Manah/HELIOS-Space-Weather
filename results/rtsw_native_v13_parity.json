@@ -1,0 +1,122 @@
+{
+  "generated": "2026-12-16T11:20:55",
+  "grid": {
+    "start": "1995-01-01 00:00:00",
+    "end": "2026-07-31 00:00:00",
+    "rows": 3321793
+  },
+  "rms_vs_wind_1995_2016": {
+    "RMS_SD_B": {
+      "r": 0.4488,
+      "n": 1839103,
+      "median_omni": 0.07,
+      "median_wind": 0.083978,
+      "median_dev_rel": 0.1664
+    },
+    "RMS_SD_fld_vec": {
+      "r": 0.509,
+      "n": 1839103,
+      "median_omni": 0.5,
+      "median_wind": 0.576117,
+      "median_dev_rel": 0.1321
+    },
+    "sd_b_rel": {
+      "r": 0.4811,
+      "n": 1839103,
+      "median_omni": -1.891166,
+      "median_wind": -1.777854,
+      "median_dev_rel": 0.0637
+    }
+  },
+  "reconstruction_vs_omni_1995_2016": {
+    "Pressure": {
+      "r": 0.9998,
+      "n": 2158778,
+      "ratio_p50": 0.9999,
+      "ratio_p05": 0.995,
+      "ratio_p95": 1.0045
+    },
+    "E": {
+      "r": 0.9982,
+      "n": 2154105,
+      "ratio_p50": null,
+      "ratio_p05": null,
+      "ratio_p95": null
+    },
+    "Beta": {
+      "r": 0.9656,
+      "n": 2153646,
+      "ratio_p50": null,
+      "ratio_p05": null,
+      "ratio_p95": null
+    },
+    "Mach_num": {
+      "r": 0.9953,
+      "n": 2154105,
+      "ratio_p50": 0.9794,
+      "ratio_p05": 0.9645,
+      "ratio_p95": 0.9908
+    },
+    "Mgs_mach_num": {
+      "r": 0.9972,
+      "n": 2153616,
+      "ratio_p50": 0.9981,
+      "ratio_p05": 0.983,
+      "ratio_p95": 1.0264
+    }
+  },
+  "limits": {
+    "wind_native_2026_end": "2026-09-30 23:55:00+00:00",
+    "rtsw_1min_start": "2026-12-02 13:49:00+00:00",
+    "gap_hours": 1501.9,
+    "overlap_hours": 0.0,
+    "wind_to_rtsw_drift_verified": false,
+    "wind_clip_nt": 60.0,
+    "omni_rows_absB_gt_60_1995_2016": 11,
+    "omni_max_absB_1995_2016": 71.85,
+    "omni_max_absB_2024_05": 69.84,
+    "note": "collector/wind_native.py:225-227 clips |B| and every component to [-60, 60] nT; native12 does not.  The May 2024 storm reaches the OMNI maximum above, so the batch intrabin block is clipped there while the live RTSW block is not."
+  },
+  "causal_probe_2012": {
+    "2012-03-15T12:05": {
+      "max_abs_diff": 0.0,
+      "worst_column": "F",
+      "worst_diff": 0.0,
+      "rows_full": 110305,
+      "rows_trunc": 109441
+    },
+    "2012-03-15T12:30": {
+      "max_abs_diff": 0.0,
+      "worst_column": "F",
+      "worst_diff": 0.0,
+      "rows_full": 110305,
+      "rows_trunc": 109441
+    },
+    "2012-03-15T12:55": {
+      "max_abs_diff": 0.0,
+      "worst_column": "F",
+      "worst_diff": 0.0,
+      "rows_full": 110305,
+      "rows_trunc": 109441
+    },
+    "all_zero": true
+  },
+  "batch_live_2012": {
+    "timestamp": "2012-03-15T12:55",
+    "max_abs_diff": 0.0,
+    "worst_column": "F",
+    "worst_diff": 0.0,
+    "tol": 0.001,
+    "within_tol": true,
+    "all_zero": true,
+    "live_window_steps": 288,
+    "live_rows": 288,
+    "live_have_hours": 9120.08,
+    "live_padded_steps": 0,
+    "live_ready": true,
+    "first_scored_row": "2012-03-14T13:00",
+    "prior_hours_before_first_scored": 9096.08,
+    "has_24h_prior": true,
+    "intrabin_source": "wind_native aligned block injected into the 1-min feed: the archive holds no 1-min Wind samples and Wind -> RTSW drift is unverified"
+  }
+}

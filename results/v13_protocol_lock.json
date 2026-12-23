@@ -1,0 +1,173 @@
+{
+  "generated": "2026-12-16T20:16:24Z",
+  "protocol_sha256": "b59cbfaa5e0456696a0438dc459e72b69482ff9b2758c51154e028d71688699a",
+  "code_sha256": {
+    "bench/build_rtsw_native_v13.py": "f8d2b429689b6718a35dfe1c97ab39a34acedd28896da6f53b54487a3cd20e2a",
+    "collector/build_icme_dataset_full.py": "970d94b10906e884c7427fe1f42d9855728908f9b4a71dc3611275166d93441d",
+    "collector/physics.py": "f48e2aa412bfc99970476a9f22e8620487dce51059d8fd8d85b9de2c88018c89",
+    "collector/wind_align.py": "e5e86fc17f413058134708d8c0cb58de6ad5645ee997de15d2d47ef16bf8a9d9",
+    "bench/live_features.py": "3e56d2df0e9b940a75dd77edf6a9fe37734788983a0b047979bda8a06e0c6839",
+    "bench/live_meta.py": "169fb22769475dcbf189ab80993047c9caf8480b8fabc784ec2463541f651ab7",
+    "bench/helios_local.py": "c52a51455b40e251e873a12ad22ccdcf679188996e6c02e1fd096d536ef8c55f",
+    "models/icme_data.py": "bb0e4f05d02b6b5275c774fe7fe593848727c5bd5c441adb5a73e638a45f0851",
+    "bench/icme_metrics.py": "eaa2c4cad767f31045e42687bbff817832a7399212d378fe8ee4385f851d5d70",
+    "bench/rt_walkforward.py": "5d12c2b32c475e72cbf7fdd9a994af42378f67b6a1146cf582a4326b7032bf47",
+    "bench/rt_meta_clean.py": "13bb97354d74795879d7f8c95d46b8dcbea5df8c8cf2e13f9b2c7ff255135fa4",
+    "models/build.py": "42f6935ae79aa467982e38c5db98875e12903623b027f6e8b6e4e15d9ecfe22e",
+    "bench/train_icme.py": "0f17397e3f5d2d9105e4ee83623c44583a095ac44aceb712716b0cc15532ecb7",
+    "bench/pretrain_ssl.py": "61a7ed10a97d2705228e6b817ce00e18e64a0081060d2d1f46dabcd7d3f6155b",
+    "bench/v13_pipeline.py": "7f093f0b9b70bed8f65e39f6f3c0812b591a45edafe3cc3ee7ef700c24bb115e",
+    "bench/audit_v13.py": "c113240b06b01d1a4c375ec501ba8212425a9b2ddff3b89783bbed1e4eaad170"
+  },
+  "combined_code_sha256": "23c8174054db0a47822286806eeb9fb2094c550f0f86a392b01e74727260732a",
+  "inputs": {
+    "dataset_sha256": "2385d8b82708e7a930b3cbc6d800bb5fafe95c8c38f5b6432f6ce951ae776be9",
+    "phys_sha256": "996d02df24190d64ee92e431109a2a2ff5418f820b5866af2a5d310a09dfaa2f",
+    "events_sha256": "69efc21b8b2fba5346fd99e34710cf3b02c2807e3e983ccdf548dfdfeb9a5e01",
+    "multitask_sha256": "5fef6c4b10de4d27178e4cca136ad191033ae85b65824fcb9fecccf02110cfd7"
+  },
+  "blocks": [
+    {
+      "name": "warmup",
+      "lo": "1995-01-01",
+      "hi": "1996-01-01",
+      "role": "excluded",
+      "min_events": 0
+    },
+    {
+      "name": "train",
+      "lo": "1996-01-01",
+      "hi": "2004-01-01",
+      "role": "train",
+      "min_events": 100
+    },
+    {
+      "name": "val_select",
+      "lo": "2004-01-01",
+      "hi": "2006-01-01",
+      "role": "val_select",
+      "min_events": 20
+    },
+    {
+      "name": "oof_eval",
+      "lo": "2006-01-01",
+      "hi": "2017-01-01",
+      "role": "oof_eval",
+      "min_events": 100
+    },
+    {
+      "name": "holdout",
+      "lo": "2017-01-01",
+      "hi": "2020-01-01",
+      "role": "holdout",
+      "min_events": 20
+    }
+  ],
+  "block_events": {
+    "warmup": 11,
+    "train": 271,
+    "val_select": 54,
+    "oof_eval": 249,
+    "holdout": 32
+  },
+  "block_rows": {
+    "warmup": {
+      "rows": 105120,
+      "i0": 0,
+      "i1": 105120
+    },
+    "train": {
+      "rows": 841536,
+      "i0": 105120,
+      "i1": 946656
+    },
+    "val_select": {
+      "rows": 210528,
+      "i0": 946656,
+      "i1": 1157184
+    },
+    "oof_eval": {
+      "rows": 1157184,
+      "i0": 1157184,
+      "i1": 2314368
+    },
+    "holdout": {
+      "rows": 315360,
+      "i0": 2314368,
+      "i1": 2629728
+    }
+  },
+  "decision_end": "2017-01-01",
+  "holdout_end": "2020-01-01",
+  "archs": [
+    "unet",
+    "resconformer",
+    "gatedssm",
+    "gatedtcn",
+    "convnextlstm"
+  ],
+  "prohibited": [
+    "cnnlstm"
+  ],
+  "stride": 288,
+  "crop": 1152,
+  "mt_weights": [
+    0.3,
+    0.4,
+    1.0,
+    0.25,
+    0.25
+  ],
+  "excluded_stage2": [
+    "na_np",
+    "w_perp",
+    "strahl_bi",
+    "RMS_SD_B",
+    "F_over_RMS"
+  ],
+  "decoding": {
+    "open": 0.35,
+    "close": 0.15,
+    "min_len": 12,
+    "smooth": 3,
+    "merge_gap": 72,
+    "platt_warmup": 864,
+    "thresholds": [
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95
+    ],
+    "fa_budget": 0.015,
+    "stage2_prefix_h": 3.0,
+    "stage2_models": [
+      "logreg",
+      "hgb",
+      "hgb3",
+      "extratrees",
+      "rf",
+      "lgbm"
+    ],
+    "stage2_blend_weights": [
+      0.35,
+      0.5,
+      0.65
+    ]
+  },
+  "training": "not started; this lock only freezes the protocol"
+}

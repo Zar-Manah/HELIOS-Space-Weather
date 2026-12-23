@@ -1,0 +1,16 @@
+pre-training window 820454400000000000 -> 1072914900000000000   rows=841536  features=72  causal=True
+warmup mask: 105120 rows excluded (3.16% of the grid)
+{"epoch": 1, "masked_l1": 0.2989, "sec": 22.3}
+{"epoch": 2, "masked_l1": 0.2569, "sec": 21.4}
+{"epoch": 3, "masked_l1": 0.2491, "sec": 21.4}
+{"epoch": 4, "masked_l1": 0.2423, "sec": 21.4}
+{"epoch": 5, "masked_l1": 0.2373, "sec": 21.4}
+{"epoch": 6, "masked_l1": 0.2365, "sec": 21.4}
+{"epoch": 7, "masked_l1": 0.2339, "sec": 21.4}
+{"epoch": 8, "masked_l1": 0.2275, "sec": 21.5}
+{"epoch": 9, "masked_l1": 0.2300, "sec": 21.4}
+{"epoch": 10, "masked_l1": 0.2259, "sec": 21.4}
+{"epoch": 11, "masked_l1": 0.2301, "sec": 21.4}
+{"epoch": 12, "masked_l1": 0.2278, "sec": 21.4}
+ssl causality diff=0.000e+00 (tolerance 1e-5)
+saved checkpoints/v13/ssl_v13_gatedtcn.pt

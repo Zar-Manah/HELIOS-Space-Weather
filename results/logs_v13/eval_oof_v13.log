@@ -1,0 +1,4 @@
+{
+  "out": "results/v13_oof_eval.json",
+  "winning_spec": "blend:extratrees+lgbm@0.65"
+}

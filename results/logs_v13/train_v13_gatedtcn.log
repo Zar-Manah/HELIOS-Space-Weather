@@ -1,0 +1,45 @@
+explicit ranges: train 1996-01-01:2015-01-01  val 2015-01-01:2017-01-01
+warmup mask: 105120 rows excluded (3.16% of the grid)
+loss mask: base plasma/field present in 89.73% of rows (341012 gap rows excluded)
+multitask: 5 heads ('mo', 'sheath', 'icme', 'onset', 'end') weights (0.3, 0.4, 1.0, 0.25, 0.25)  mo=0.0422 sheath=0.0141 icme=0.0891 onset=0.0061 end=0.0182
+hard negatives: physical flow_speed/Beta from icme_phys_rtsw_native_v13.npz (3321793 rows, exact t match)
+hard-negative samples in train: 198630
+dataset is pre-scaled (stats in file); fit_scaler skipped, 198630 hard negatives reconstructed in physical units
+rows=3321793 pos=0.0891 device=mps causal=True channels=72
+selection holdout: 1420070400000000000 -> 1483228500000000000  rows=210528 events=46  (train stops at 1420070100000000000)
+train events in window=528  val events=46
+warm start from checkpoints/v13/ssl_v13_gatedtcn.pt: 134/136 tensors, missing=2 unexpected=0
+params=2,026,437
+{"epoch": 1, "loss": 2.2359, "sec": 24.8}
+{"epoch": 2, "loss": 1.7861, "sec": 24.4, "val_f1_iou": 0.281, "val_f1_onset3h": 0.209, "val_f1_onset05": 0.066, "thr_iou": 0.94, "sel_soft_dice": 0.168, "sel_ap": 0.2264, "sel_boundary_f1": null, "sel_score": 0.1972, "saved": true}
+{"epoch": 3, "loss": 1.7032, "sec": 24.4}
+{"epoch": 4, "loss": 1.6384, "sec": 24.4, "val_f1_iou": 0.321, "val_f1_onset3h": 0.284, "val_f1_onset05": 0.046, "thr_iou": 0.94, "sel_soft_dice": 0.2387, "sel_ap": 0.6117, "sel_boundary_f1": null, "sel_score": 0.4252, "saved": true}
+{"epoch": 5, "loss": 1.5358, "sec": 24.3}
+{"epoch": 6, "loss": 1.4704, "sec": 24.4, "val_f1_iou": 0.386, "val_f1_onset3h": 0.287, "val_f1_onset05": 0.045, "thr_iou": 0.94, "sel_soft_dice": 0.3152, "sel_ap": 0.7048, "sel_boundary_f1": null, "sel_score": 0.51, "saved": true}
+{"epoch": 7, "loss": 1.355, "sec": 24.3}
+{"epoch": 8, "loss": 1.3139, "sec": 24.3, "val_f1_iou": 0.417, "val_f1_onset3h": 0.397, "val_f1_onset05": 0.062, "thr_iou": 0.68, "sel_soft_dice": 0.418, "sel_ap": 0.7429, "sel_boundary_f1": null, "sel_score": 0.5805, "saved": true}
+{"epoch": 9, "loss": 1.2149, "sec": 24.3}
+{"epoch": 10, "loss": 1.1379, "sec": 24.3, "val_f1_iou": 0.4, "val_f1_onset3h": 0.343, "val_f1_onset05": 0.05, "thr_iou": 0.94, "sel_soft_dice": 0.5175, "sel_ap": 0.7694, "sel_boundary_f1": null, "sel_score": 0.6434, "saved": true}
+{"epoch": 11, "loss": 1.0632, "sec": 24.3}
+{"epoch": 12, "loss": 1.0106, "sec": 24.3, "val_f1_iou": 0.444, "val_f1_onset3h": 0.416, "val_f1_onset05": 0.056, "thr_iou": 0.94, "sel_soft_dice": 0.5896, "sel_ap": 0.7902, "sel_boundary_f1": null, "sel_score": 0.6899, "saved": true}
+{"epoch": 13, "loss": 0.9272, "sec": 24.3}
+{"epoch": 14, "loss": 0.8303, "sec": 24.3, "val_f1_iou": 0.463, "val_f1_onset3h": 0.338, "val_f1_onset05": 0.046, "thr_iou": 0.94, "sel_soft_dice": 0.6357, "sel_ap": 0.7975, "sel_boundary_f1": null, "sel_score": 0.7166, "saved": true}
+{"epoch": 15, "loss": 0.8285, "sec": 24.2}
+{"epoch": 16, "loss": 0.7124, "sec": 24.2, "val_f1_iou": 0.421, "val_f1_onset3h": 0.355, "val_f1_onset05": 0.044, "thr_iou": 0.94, "sel_soft_dice": 0.669, "sel_ap": 0.8012, "sel_boundary_f1": null, "sel_score": 0.7351, "saved": true}
+{"epoch": 17, "loss": 0.7245, "sec": 24.2}
+{"epoch": 18, "loss": 0.6513, "sec": 24.2, "val_f1_iou": 0.444, "val_f1_onset3h": 0.31, "val_f1_onset05": 0.044, "thr_iou": 0.94, "sel_soft_dice": 0.6881, "sel_ap": 0.8012, "sel_boundary_f1": null, "sel_score": 0.7446, "saved": true}
+{"epoch": 19, "loss": 0.6077, "sec": 24.3}
+{"epoch": 20, "loss": 0.5953, "sec": 24.3, "val_f1_iou": 0.465, "val_f1_onset3h": 0.362, "val_f1_onset05": 0.052, "thr_iou": 0.66, "sel_soft_dice": 0.698, "sel_ap": 0.8002, "sel_boundary_f1": null, "sel_score": 0.7491, "saved": true}
+{"epoch": 21, "loss": 0.556, "sec": 24.2}
+{"epoch": 22, "loss": 0.5524, "sec": 24.3, "val_f1_iou": 0.449, "val_f1_onset3h": 0.38, "val_f1_onset05": 0.035, "thr_iou": 0.88, "sel_soft_dice": 0.7004, "sel_ap": 0.7959, "sel_boundary_f1": null, "sel_score": 0.7482}
+{"epoch": 23, "loss": 0.5306, "sec": 24.4}
+{"epoch": 24, "loss": 0.5091, "sec": 24.4, "val_f1_iou": 0.465, "val_f1_onset3h": 0.373, "val_f1_onset05": 0.038, "thr_iou": 0.94, "sel_soft_dice": 0.699, "sel_ap": 0.7913, "sel_boundary_f1": null, "sel_score": 0.7452}
+
+BEST: {
+ "f1": 0.7490940744766932,
+ "epoch": 20,
+ "criterion": "soft",
+ "thr_iou": 0.66,
+ "thr_onset3h": 0.12,
+ "thr_onset05": 0.24
+}

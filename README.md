@@ -1,16 +1,94 @@
-# ☀️ HELIOS v4.8 — Zero-Server Self-Contained Space Weather Cockpit
+# ☀️ HELIOS v4.9 — Layer-1 Live Meta v13.1 & Zero-Server Space Weather Cockpit
 
-> **A complete, browser-native five-stage geomagnetic storm & CME forecasting architecture (`3.12 MB` standalone HTML, `9,250` embedded GBDT trees, causal Schmitt magnetic-cloud trigger, and conformalized 3DCORE-lite bounds) evaluated strictly out-of-sample across Solar Cycle 25 (`2020–2026`).**
+> **HELIOS v4.9 adds a frozen Layer-1 live meta-detection pipeline (v13 / v13.1) for interplanetary coronal mass ejections (ICMEs), including a 12 h causal Stage-2 horizon, a 7.79 MB deployed inference payload, and pre-registered out-of-fold and single-shot holdout evidence. The v4.8 zero-server browser cockpit remains unchanged and fully available in this repository.**
 
-[![Version](https://img.shields.io/badge/Version-4.8.0-blue.svg)](https://github.com/Zar-Manah/HELIOS-Space-Weather/releases/tag/v4.8.0)
+[![Version](https://img.shields.io/badge/Version-4.9.0-blue.svg)](https://github.com/Zar-Manah/HELIOS-Space-Weather/releases/tag/v4.9.0)
 [![Concept DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24215019.svg)](https://doi.org/10.5281/zenodo.24215019)
-[![Version 4.8.0 DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24641650-0284c7.svg)](https://doi.org/10.5281/zenodo.24641650)
+[![Version 4.9.0 DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25583461-0284c7.svg)](https://doi.org/10.5281/zenodo.25583461)
 [![License: MIT / CC BY 4.0](https://img.shields.io/badge/License-MIT%20%2F%20CC%20BY%204.0-yellow.svg)](LICENSE)
 [![Made with Passion in Spain](https://img.shields.io/badge/Made%20with%20Passion%20in-Spain%20%F0%9F%87%AA%F0%9F%87%B8-red.svg)](https://orcid.org/0009-0007-8443-8999)
 
 ---
 
-## 🖥️ Zero-Install, Zero-Server Interactive Cockpit
+## 🧭 What's New in v4.9 — Layer-1 Live Meta (v13 / v13.1)
+
+HELIOS v4.9 ships the frozen Layer-1 live meta pipeline on a uniform 5-minute OMNI solar-wind grid (1995–2026, `3,321,793` rows, `72` native columns) with a clean catalogue of `831` ICME events. The protocol admits five causal Stage-1 architectures (`unet`, `resconformer`, `gatedssm`, `gatedtcn`, `convnextlstm`; `cnnlstm` is prohibited), phase-aligned Stage-1 probability streams, Platt calibration with a causal prior intercept shift, hysteresis decoding, and `51` pre-registered Stage-2 meta-classifier specifications over `198` causal features derived from `25` native physics channels.
+
+Extending the Stage-2 decision prefix from `3 h` (`36` rows, v13) to `12 h` (`144` rows, v13.1) raises out-of-fold (OOF) event F1 on 2006–2016 from `0.4491` to **`0.6301`** with the single `extratrees` meta-classifier. A single-shot read of the untouched 2017–2019 holdout (threshold `0.4`) yields **precision = recall = F1 = `0.5938`** (`19/32`). No v13/v13.1 decision reads the 2020–2026 block.
+
+| Layer-1 live meta result | OOF 2006–2016 (`extratrees`, 12 h) | Single-shot holdout 2017–2019 |
+|---|---:|---:|
+| Days / catalogue events | `4,018` / `249` | `1,095` / `32` |
+| Event F1 | **`0.6301`** | **`0.5938`** |
+| Precision | `0.7302` | `0.5938` |
+| Recall | `0.5542` | `0.5938` |
+| TP / predictions | `138 / 189` | `19 / 32` |
+| False alarms per day | `0.01244` | `0.01187` |
+| Median run-start offset | `+0.96 h` | `+1.25 h` |
+
+Native OOF horizon sweep (source: [`results/v13_oof_horizons_diag.json`](results/v13_oof_horizons_diag.json)): `3 h` → F1 `0.4491` (`blend:extratrees+lgbm@0.65`); `6 h` → F1 `0.5349` (`blend:extratrees+hgb@0.65`); `12 h` → F1 **`0.6301`** (`extratrees`). Exploratory read-only diagnostics report direct causal fusion at `0.5856` (min 24) and forward-only continuous flow at `0.6275`; they use different features, smoothing and delay definitions and are not pre-registered v13.1 specifications.
+
+**Sequence disclosure.** The v13 protocol (3 h) was frozen on 2026-12-16 (`2026-12-16T20:16:24Z`), before its OOF evaluation (`2026-12-19T08:48:45Z`). After the OOF results and a read-only OOF horizon diagnostic (`2026-12-19T23:26:24Z`), the 12 h variant was frozen as v13.1 on `2026-12-20T08:29:18Z`, before any v13.1 evaluation. The 2017–2019 holdout was read exactly once on `2026-12-21T16:41:12Z`. The `3 h → 12 h` comparison is therefore a development-sequence result; the 2017–2019 holdout is the only single-shot estimate of v13.1 (F1 `0.0363` below OOF, `32` events).
+
+**Honest limits.** Threshold selection caps cumulative pre-`Y` false alarms under `0.015/day`, but realised annual false-alarm rates exceed that budget in 5 of 11 OOF years (2009, 2010, 2012, 2013, 2014; maximum `0.03288/day` in 2014) and in 2017 of the holdout (`0.01918/day`). The top ten pre-registered specs span less than `0.009` F1; no significance is claimed for their ranking. The single `logreg` model fails the aggregate budget (`0.01618/day`, F1 `0.5471`). The 12 h decision cannot be issued before 12 h of observed candidate run (`pending=True` before that). No 2020–2026 performance is claimed for v13/v13.1.
+
+---
+
+## 📦 v4.9 Artefacts and Repository Layout
+
+| Artefact | Path | Notes |
+|---|---|---|
+| Authoritative frozen protocol | [`docs/PROTOCOL_V13_PREREG.md`](docs/PROTOCOL_V13_PREREG.md) | Spanish pre-registration, byte-identical and hash-locked (`b59cbfaa…`) |
+| English protocol companion | [`docs/PROTOCOL_V13_PREREG_EN.md`](docs/PROTOCOL_V13_PREREG_EN.md) | English translation + v13.1 addendum (non-authoritative; lock remains SHA-256 of the Spanish document) |
+| Protocol locks | [`results/v13_protocol_lock.json`](results/v13_protocol_lock.json), [`results/v13_1_protocol_lock.json`](results/v13_1_protocol_lock.json) | 16 v13 + 3 v13.1 hashed code files, inputs, blocks, payload |
+| Evaluation outputs | [`results/v13_oof_eval.json`](results/v13_oof_eval.json), [`results/v13_1_oof_eval.json`](results/v13_1_oof_eval.json), [`results/v13_1_holdout_eval.json`](results/v13_1_holdout_eval.json), [`results/v13_oof_horizons_diag.json`](results/v13_oof_horizons_diag.json) | Strict JSON, no `NaN`/`Infinity` |
+| Clean event catalogue | [`data/processed/icme_events_v13_clean.parquet`](data/processed/icme_events_v13_clean.parquet) | `831` events, no duplicates, all `eval_ok` |
+| Deployed v13.1 payload | [`checkpoints/v13/layer1_live_meta_v13_1.joblib`](checkpoints/v13/layer1_live_meta_v13_1.joblib) | `7,786,170` bytes; `seq_tau_h = 12.0`; `198` features; `extratrees`; threshold `0.4` |
+| Public verifier + raw log | [`verify_v13_1.py`](verify_v13_1.py), [`results/verify_v13_1.log`](results/verify_v13_1.log) | All checks pass; `46 passed, 1 skipped` |
+| Full-tree audit log | [`results/audit_v13_1_full_tree.log`](results/audit_v13_1_full_tree.log) | Archived from the source tree (validates all 120 Stage-1 probability caches) |
+| Frozen code & tests | [`bench/`](bench/), [`collector/`](collector/), [`models/`](models/), [`tests/`](tests/) | `v13_pipeline.py`, `v13_1_pipeline.py`, `audit_v13.py`, `audit_v13_1.py`, `live_meta.py` and the contract/guard suites |
+| Training & evaluation logs | [`results/logs_v13/`](results/logs_v13/) | 74 sanitized logs from the frozen runs |
+| Technical study v4.9 | [`paper/v4_9/`](paper/v4_9/) | PDF, Markdown, HTML, `RESULTS_TABLE.md`, four 300-DPI figures, figure generator |
+
+`checkpoints/layer1_live_meta.joblib` (`2,899,963` bytes) is a legacy v8 payload retained only as a test fixture for the historical CLI contract; it is not part of the v13/v13.1 pipeline.
+
+Heavy rebuildable artefacts are **not** redistributed: the `v13` dataset (`393 MB`), physics store (`233 MB`), multitask file (`16 MB`), 120 Stage-1 probability caches and Stage-1 `.pt` checkpoints. Their SHA-256 values are pinned in the protocol lock, and the dataset/caches can be rebuilt from raw sources with the frozen code. Consequently `test_v13_artifacts_contract` is skipped when those files are absent.
+
+---
+
+## 🔬 Reproducible Verification of v4.9
+
+From the repository root (`Python 3.11+`):
+
+```bash
+pip install -r requirements.txt
+
+# 1. Public verification: locks, strict JSON, payload contract, 12 h causality probe,
+#    synthetic live_meta.predict contract, and the bundled pytest suite
+python3 verify_v13_1.py --pytest
+
+# 2. Individual test suite (46 passed, 1 skipped without the heavy rebuildable artefacts)
+python3 -m pytest tests -q
+
+# 3. Regenerate the four 300-DPI figures from the shipped JSONs
+python3 paper/v4_9/make_figures.py
+```
+
+Key hashes (full list in [`SHA256SUMS.txt`](SHA256SUMS.txt) and the locks):
+
+| Object | SHA-256 / value |
+|---|---|
+| Spanish protocol document | `b59cbfaa5e0456696a0438dc459e72b69482ff9b2758c51154e028d71688699a` |
+| v13 protocol lock | `ac6b22e3f499be37e028e88b74de044f4a9050234c0aa6d14e0aa202f07ac689` |
+| v13 combined code digest | `23c8174054db0a47822286806eeb9fb2094c550f0f86a392b01e74727260732a` |
+| v13.1 protocol lock | `fd43e8c5ec3178ffd9c2d27c121060fa3c65e0714a5df50a9b6d468256252eea` |
+| v13.1 combined code digest | `61bbeeb3d240f9a935ee6475c10f54010e886f2b860f84d77112e7cd292b50ba` |
+| Deployed v13.1 payload | `e32e427c0326c786ec1af26361017650ffa53b541bf4ac9af09c2e7459535f84` |
+| Clean event catalogue | `69efc21b8b2fba5346fd99e34710cf3b02c2807e3e983ccdf548dfdfeb9a5e01` |
+
+---
+
+## 🖥️ Zero-Install, Zero-Server Interactive Cockpit (v4.8, unchanged)
 
 [`Zar-Manah_HELIOS.html`](Zar-Manah_HELIOS.html) (`3,118,560` bytes; byte-identical to [`Zar-Manah_HELIOS_v4.html`](Zar-Manah_HELIOS_v4.html)) runs **the complete trained v4.8 machine-learning pipeline directly inside your browser** with zero backend server, zero Python dependency at runtime, and zero external ML libraries. Open the HTML file locally in any modern browser (macOS, Windows, Linux, Android, iOS) or double-click [`Zar-Manah_HELIOS.command`](Zar-Manah_HELIOS.command) on macOS.
 
@@ -22,7 +100,7 @@ Inside `<script id="heliosArtefacts">`, a `2.88 MB` gzipped Base64 block packs:
 
 ---
 
-## 📊 Architecture & Held-Out Solar Cycle 25 Benchmarks (`2020–2026`)
+## 📊 Architecture & Held-Out Solar Cycle 25 Benchmarks (`2020–2026`, v4.8)
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────┐
@@ -63,10 +141,17 @@ Every model trains strictly prior to **`2020-01-01 00:00:00 UTC`** and is evalua
 
 ---
 
-## 📄 Academic Preprint & Figures
+## 📄 Academic Preprints, Tables & Figures
 
-The typeset technical report, benchmark tables, and 300 DPI figures live in [`paper/v4_8/`](paper/v4_8/):
-- **Academic Preprint PDF**: [`paper/v4_8/manuscript_v4.pdf`](paper/v4_8/manuscript_v4.pdf)
+The v4.9 technical study, benchmark tables and 300 DPI figures live in [`paper/v4_9/`](paper/v4_9/):
+- **Preprint PDF**: [`paper/v4_9/manuscript_v4_9.pdf`](paper/v4_9/manuscript_v4_9.pdf)
+- **Markdown & HTML Source**: [`paper/v4_9/manuscript_v4_9.md`](paper/v4_9/manuscript_v4_9.md), [`paper/v4_9/manuscript_v4_9.html`](paper/v4_9/manuscript_v4_9.html)
+- **Summary Tables**: [`paper/v4_9/RESULTS_TABLE.md`](paper/v4_9/RESULTS_TABLE.md)
+- **Figures**: [`fig1_protocol_timeline.png`](paper/v4_9/figures/fig1_protocol_timeline.png), [`fig2_platt.png`](paper/v4_9/figures/fig2_platt.png), [`fig3_horizon_specs.png`](paper/v4_9/figures/fig3_horizon_specs.png), [`fig4_oof_holdout.png`](paper/v4_9/figures/fig4_oof_holdout.png)
+- **Figure generator**: [`paper/v4_9/make_figures.py`](paper/v4_9/make_figures.py)
+
+The unchanged v4.8 cockpit study remains archived in [`paper/v4_8/`](paper/v4_8/):
+- **Preprint PDF**: [`paper/v4_8/manuscript_v4.pdf`](paper/v4_8/manuscript_v4.pdf)
 - **Markdown & HTML Source**: [`paper/v4_8/manuscript_v4.md`](paper/v4_8/manuscript_v4.md), [`paper/v4_8/manuscript_v4.html`](paper/v4_8/manuscript_v4.html)
 - **Summary Tables**: [`paper/v4_8/RESULTS_TABLE.md`](paper/v4_8/RESULTS_TABLE.md)
 - **Figures**: [`fig1_tactical_transit.png`](paper/v4_8/figures/fig1_tactical_transit.png), [`fig2_mo_3dcore.png`](paper/v4_8/figures/fig2_mo_3dcore.png), [`fig3_impact_apex.png`](paper/v4_8/figures/fig3_impact_apex.png), [`fig4_browser_parity.png`](paper/v4_8/figures/fig4_browser_parity.png)
@@ -75,7 +160,7 @@ The typeset technical report, benchmark tables, and 300 DPI figures live in [`pa
 
 ---
 
-## 🧪 Reproducible Verification & Build Pipeline
+## 🧪 Reproducible Verification & Build Pipeline (v4.8 cockpit)
 
 To verify the exported browser engine, parity, smoke tests, and live feeds locally (`Python 3.11+` + `Node.js` + `Chrome/Playwright`):
 
@@ -109,6 +194,6 @@ Raw OMNI 5-minute `.asc` archives (`2.6 GB` total under `v4_local/data/`) are ex
 - **Data Sources**: NASA SOHO/LASCO CDAW CME Catalog, Richardson & Cane ICME Table, NASA OMNIWeb (SPDF), Kyoto WDC for Geomagnetism, NOAA SWPC RTSW/DONKI feeds, NASA SDO/HMI & JSOC SHARP.
 - **Code & Browser Bundle**: MIT License ([`LICENSE`](LICENSE)).
 - **Manuscripts, Figures & Datasets**: Creative Commons Attribution 4.0 International ([`LICENSE-DATA.md`](LICENSE-DATA.md)).
-- **Citation**: Concept DOI [`10.5281/zenodo.24215019`](https://doi.org/10.5281/zenodo.24215019) · Version 4.8.0 DOI [`10.5281/zenodo.24641650`](https://doi.org/10.5281/zenodo.24641650) · ORCID [`0009-0007-8443-8999`](https://orcid.org/0009-0007-8443-8999).
+- **Citation**: Concept DOI [`10.5281/zenodo.24215019`](https://doi.org/10.5281/zenodo.24215019) · Version 4.9.0 DOI [`10.5281/zenodo.25583461`](https://doi.org/10.5281/zenodo.25583461) · Previous version 4.8.0 DOI [`10.5281/zenodo.24641650`](https://doi.org/10.5281/zenodo.24641650) · ORCID [`0009-0007-8443-8999`](https://orcid.org/0009-0007-8443-8999).
 
 Crafted with passion in Spain.

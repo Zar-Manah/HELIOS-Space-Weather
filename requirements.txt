@@ -1,4 +1,6 @@
-# Zar-Manah HELIOS v4.8.0 - reproducible training, verification and paper toolchain
+# Zar-Manah HELIOS v4.9.0 - reproducible training, verification and paper toolchain
+torch==2.14.0
+pytest==9.2.0
 lightgbm==4.7.0
 scikit-learn==1.9.1
 joblib==1.6.0

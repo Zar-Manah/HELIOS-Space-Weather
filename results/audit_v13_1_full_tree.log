@@ -1,0 +1,28 @@
+# Full-tree v13.1 audit (source tree with 120 probability caches and Stage-1 checkpoints)
+# Command: python3 bench/audit_v13_1.py
+# Exit code: 0
+[v13.1 audit] parent v13 audit (120 caches)
+  [PASS] manifest artifacts  4 artifacts
+  [PASS] manifest grid  3,321,793 rows, 72 features
+  [PASS] manifest code hashes  16 files
+  [PASS] parity strict JSON  strict JSON, causal probe zero, batch==live
+  [PASS] physics grid  3,321,793 rows, 25 physics columns
+  [PASS] protocol lock  document, code, inputs and blocks frozen
+  [PASS] train contract  flags, crop, causal, loss, main-head assertion, arch whitelist, threshold grid and 6 Stage-2 models
+  [PASS] block protocol  events {'warmup': 11, 'train': 271, 'val_select': 54, 'oof_eval': 249, 'holdout': 32}, source-filtered at 2020-01-01
+  [PASS] decision boundary  row 2,314,368 = 2017-01-01, holdout ends 2020-01-01
+  [PASS] Stage-1 folds  12 OOF folds >= 20 events (min 21 at Y=2008)
+  [PASS] Stage-2 causality (s+k)  cut=236, 198 features stable (25 channels)
+  [PASS] Stage-2 v13 filter  198 kept from 203, 5 excluded
+  [PASS] prob_v13 caches  120 caches validated
+[PASS] v13 audit (120 caches)  all v13 checks passed, 120 caches validated
+[v13.1 audit] v13.1 lock, OOF and deploy payload
+[PASS] v13.1 protocol lock  3 files hashed, horizon_h=12.0, seq_tau_h=12.0
+[PASS] v13.1 OOF eval vs native@12.0  winning_spec=extratrees, 51 specs exactly equal to native@12.0
+[PASS] v13.1 deploy checkpoint  spec=extratrees, 198 features, seq_tau_h=12.0, 5 platt_live maps
+[v13.1 audit] Stage-2 causality and live contract
+[PASS] Stage-2 causality 12 h (s+k=344)  T=600, s=200, e=560, M=5, k=144, cut=344, 198 features stable (25 channels)
+[PASS] live_meta.predict e2e (12 h)  long p=0.7159 pending=False, short p=0.0 pending=True, decision_at_h=12.0
+[PASS] holdout eval  schema exact, overall F1=0.5938, by_year=2017/2018/2019
+
+ALL CHECKS PASSED

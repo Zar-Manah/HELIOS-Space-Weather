@@ -1,0 +1,92 @@
+[G1 v8] start 2026-12-19T22:49:45Z
+[G1 v8] protocol_lock_sha256=ac6b22e3f499be37e028e88b74de044f4a9050234c0aa6d14e0aa202f07ac689
+[G1 v8] code_sha256=23c8174054db0a47822286806eeb9fb2094c550f0f86a392b01e74727260732a
+[G1 v8] grid rows total=3321793 s0=946656 (2004-01-01) y2017=2314368 (2017-01-01) N=1367712
+[G1 v8] aggregate 2006-2016: days=4018.0 tr_agg=249 tr_overlap=250
+[G1 v8] P_win assembled shape=(5, 5, 1367712) finite=True platt_prior_shift=causal_1996_to_val_lo
+[G1 v8] (a) native Stage-2 horizons ...
+  [native prefix_h=3.0] Y=2006 done (108 pre, 37 cand_y)
+  [native prefix_h=3.0] Y=2007 done (145 pre, 37 cand_y)
+  [native prefix_h=3.0] Y=2008 done (182 pre, 37 cand_y)
+  [native prefix_h=3.0] Y=2009 done (219 pre, 76 cand_y)
+  [native prefix_h=3.0] Y=2010 done (295 pre, 79 cand_y)
+  [native prefix_h=3.0] Y=2011 done (374 pre, 53 cand_y)
+  [native prefix_h=3.0] Y=2012 done (427 pre, 56 cand_y)
+  [native prefix_h=3.0] Y=2013 done (483 pre, 50 cand_y)
+  [native prefix_h=3.0] Y=2014 done (533 pre, 56 cand_y)
+  [native prefix_h=3.0] Y=2015 done (589 pre, 53 cand_y)
+  [native prefix_h=3.0] Y=2016 done (642 pre, 33 cand_y)
+  [native prefix_h=3.0] winner=blend:extratrees+lgbm@0.65 F1=0.4491 FA/d=0.011697
+[G1 v8] native@3.0 sanity vs results/v13_oof_eval.json: winning_spec_matches=True results_equal=True
+  [native prefix_h=6.0] Y=2006 done (108 pre, 37 cand_y)
+  [native prefix_h=6.0] Y=2007 done (145 pre, 37 cand_y)
+  [native prefix_h=6.0] Y=2008 done (182 pre, 37 cand_y)
+  [native prefix_h=6.0] Y=2009 done (219 pre, 76 cand_y)
+  [native prefix_h=6.0] Y=2010 done (295 pre, 79 cand_y)
+  [native prefix_h=6.0] Y=2011 done (374 pre, 53 cand_y)
+  [native prefix_h=6.0] Y=2012 done (427 pre, 56 cand_y)
+  [native prefix_h=6.0] Y=2013 done (483 pre, 50 cand_y)
+  [native prefix_h=6.0] Y=2014 done (533 pre, 56 cand_y)
+  [native prefix_h=6.0] Y=2015 done (589 pre, 53 cand_y)
+  [native prefix_h=6.0] Y=2016 done (642 pre, 33 cand_y)
+  [native prefix_h=6.0] winner=blend:extratrees+hgb@0.65 F1=0.5349 FA/d=0.013191
+  [native prefix_h=12.0] Y=2006 done (108 pre, 37 cand_y)
+  [native prefix_h=12.0] Y=2007 done (145 pre, 37 cand_y)
+  [native prefix_h=12.0] Y=2008 done (182 pre, 37 cand_y)
+  [native prefix_h=12.0] Y=2009 done (219 pre, 76 cand_y)
+  [native prefix_h=12.0] Y=2010 done (295 pre, 79 cand_y)
+  [native prefix_h=12.0] Y=2011 done (374 pre, 53 cand_y)
+  [native prefix_h=12.0] Y=2012 done (427 pre, 56 cand_y)
+  [native prefix_h=12.0] Y=2013 done (483 pre, 50 cand_y)
+  [native prefix_h=12.0] Y=2014 done (533 pre, 56 cand_y)
+  [native prefix_h=12.0] Y=2015 done (589 pre, 53 cand_y)
+  [native prefix_h=12.0] Y=2016 done (642 pre, 33 cand_y)
+  [native prefix_h=12.0] winner=extratrees F1=0.6301 FA/d=0.012444
+[G1 v8] (b) direct causal fusion (no start rollback) ...
+[G1 v8] direct min_len=12 F1=0.4677 P=0.6144 R=0.3775 tp=94 FA/d=0.008711 arcane=0.4973 delay=10.791666666666666 early=1.0
+[G1 v8] direct min_len=24 F1=0.5856 P=0.6667 R=0.5221 tp=130 FA/d=0.011946 arcane=0.6168 delay=11.208333333333332 early=1.0
+[G1 v8] (c) forward-only continuous flow ...
+[G1 v8] flow features shape=(1367712, 56) cols=56
+[G1 v8] mask valid_frac=0.928434 fill_omni2_present=False y_pos_frac=0.075619
+  [flow] Y=2005 trained rows=25065 pos=2201 predicted rows=105120
+  [flow] Y=2006 trained rows=50210 pos=4776 predicted rows=105120
+  [flow] Y=2007 trained rows=75022 pos=5878 predicted rows=105120
+  [flow] Y=2008 trained rows=99764 pos=6196 predicted rows=105408
+  [flow] Y=2009 trained rows=124613 pos=6451 predicted rows=105120
+  [flow] Y=2010 trained rows=148593 pos=7542 predicted rows=105120
+  [flow] Y=2011 trained rows=172869 pos=9173 predicted rows=105120
+  [flow] Y=2012 trained rows=197188 pos=12014 predicted rows=105408
+  [flow] Y=2013 trained rows=221710 pos=15895 predicted rows=105120
+  [flow] Y=2014 trained rows=246066 pos=18389 predicted rows=105120
+  [flow] Y=2015 trained rows=269428 pos=20467 predicted rows=105120
+  [flow] Y=2016 trained rows=293285 pos=22783 predicted rows=105408
+[G1 v8] flow F1=0.6275 P=0.6857 R=0.5783 tp=144 FA/d=0.011697 arcane=0.6712 delay=10.375 early=0.9930555555555556
+[G1 v8] wrote results/v13_oof_horizons_diag.json elapsed_s=2199.2
+
+=== COMPARATIVE TABLE (aggregate 2006-2016, OOF) ===
+method                   spec                             wf_F1       P       R   tp/249    FA/dia  ARCANE  delay_h   early
+native@3.0h              blend:extratrees+lgbm@0.65      0.4491  0.6418  0.3454   86/249  0.011697  0.5274   4.0000  1.0000
+native@6.0h              blend:extratrees+hgb@0.65       0.5349  0.6687  0.4458  111/249  0.013191  0.6227   7.0000  0.9640
+native@12.0h             extratrees                      0.6301  0.7302  0.5542  138/249  0.012444  0.7207  12.9583  0.9275
+direct_fusion_min12      direct:min_len=12               0.4677  0.6144  0.3775   94/249  0.008711  0.4973  10.7917  1.0000
+direct_fusion_min24      direct:min_len=24               0.5856  0.6667  0.5221  130/249  0.011946  0.6168  11.2083  1.0000
+flow_forward_only        flow:min_len=24                 0.6275  0.6857  0.5783  144/249  0.011697  0.6712  10.3750  0.9931
+
+BEST METHOD (FA <= 0.015/day): native@12.0h  spec=extratrees  wf_F1=0.6301  P=0.7302  R=0.5542  tp=138/249  FA/day=0.012444  ARCANE_F1=0.7207  delay_h=12.958333333333332  early_frac=0.927536231884058
+rule: max wf_f1 among methods with aggregate FA/day <= 0.015 (tie: lower FA/day)
+
+=== ANNUAL BREAKDOWN 2006..2016: native@12.0h (extratrees) ===
+year     thr n_pred n_true   tp       P       R      F1  delay_h    fa/day  pre_f1    pre_fa
+2006    0.55     13     15   11  0.8462  0.7333  0.7857    -1.25  0.005479  0.6067  0.009576
+2007    0.35      7      7    3  0.4286  0.4286  0.4286     0.83  0.010959  0.6667  0.012774
+2008    0.55      4      5    3  0.7500  0.6000  0.6667     4.42  0.002732  0.6400  0.005476
+2009     0.5     16     17   10  0.6250  0.5882  0.6061     2.17  0.016438  0.6377  0.006568
+2010    0.35     21     22   13  0.6190  0.5909  0.6047     1.25  0.021918  0.6230  0.012318
+2011    0.35     20     39   19  0.9500  0.4872  0.6441     1.25  0.002740  0.6278  0.012515
+2012     0.4     29     44   22  0.7586  0.5000  0.6027     0.08  0.019126  0.6214  0.011294
+2013     0.4     24     32   18  0.7500  0.5625  0.6429     0.79  0.016438  0.6319  0.013686
+2014    0.45     25     23   13  0.5200  0.5652  0.5417     0.67  0.032877  0.6308  0.012045
+2015    0.45     20     30   18  0.9000  0.6000  0.7200    -1.00  0.005479  0.6188  0.012195
+2016    0.45     10     17    8  0.8000  0.4706  0.5926     0.38  0.005464  0.6335  0.012320
+
+[G1 v8] torch_loaded=False icme_data_loaded=False

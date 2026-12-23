@@ -17,6 +17,13 @@ Thumbs.db
 data/raw/
 v4_local/data/
 
+# Heavy HELIOS v13/v13.1 artifacts rebuildable via the frozen pipeline (see README)
+data/processed/icme_dataset_rt_rtsw_native_v13.npz
+data/processed/icme_phys_rtsw_native_v13.npz
+data/processed/icme_multitask_rt_merged_v10.npz
+checkpoints/v13/*.pt
+results/cache/
+
 # Local virtual environments & secrets
 .venv/
 venv/

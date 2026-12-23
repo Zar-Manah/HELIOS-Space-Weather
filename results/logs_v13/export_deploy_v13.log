@@ -1,0 +1,17 @@
+{
+  "out": "checkpoints/v13/layer1_live_meta_v13.joblib",
+  "spec": "blend:extratrees+lgbm@0.65",
+  "features": 198,
+  "threshold": 0.5,
+  "n_pre": 675,
+  "platt_live": [
+    "convnextlstm",
+    "gatedssm",
+    "gatedtcn",
+    "resconformer",
+    "unet"
+  ],
+  "platt_prior_shift": "causal_1996_to_val_lo",
+  "protocol_lock_sha256": "ac6b22e3f499be37e028e88b74de044f4a9050234c0aa6d14e0aa202f07ac689",
+  "code_sha256": "23c8174054db0a47822286806eeb9fb2094c550f0f86a392b01e74727260732a"
+}

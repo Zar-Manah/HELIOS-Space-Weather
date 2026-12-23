@@ -1,0 +1,10 @@
+HELIOS v13.1 public verification  root=repo
+[PASS] protocol locks and frozen code hashes  16 v13 files + 3 v13.1 files + protocol doc + events hash; v13.1 code=61bbeeb3d240...
+[PASS] shipped event catalogue  831 clean events, no duplicates, all eval_ok
+[PASS] strict JSON results (OOF, holdout, horizons)  v13 OOF F1=0.4491 (blend:extratrees+lgbm@0.65), v13.1 OOF F1=0.6301 (extratrees), holdout F1=0.5938 19/32 TP, native horizons 3/6/12 h = 0.4491/0.5349/0.6301
+[PASS] deployed v13.1 payload contract  payload 7786170 B sha256=e32e427c0326..., 198 features, seq_tau_h=12.0, extratrees threshold=0.4, 5 platt_live maps
+[PASS] Stage-2 causality at 12 h  T=600, s=200, e=560, k=144, cut=344, 198 features stable with all 25 channels poisoned after cut
+[PASS] live_meta.predict end-to-end at 12 h  long pending=False p=0.6710 (raw=0.6734, age=33.25 h); short pending=True p=0.0 (age=8.25 h); decision_at_h=12.0
+[PASS] bundled pytest suite  46 passed, 1 skipped in 9.16s
+
+ALL CHECKS PASSED

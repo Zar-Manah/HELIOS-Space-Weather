@@ -1,0 +1,20 @@
+{
+  "generated": "2026-12-20T08:29:18Z",
+  "protocol": "v13.1",
+  "horizon_h": 12.0,
+  "seq_tau_h": 12.0,
+  "holdout_out": "results/v13_1_holdout_eval.json",
+  "code_files": [
+    "bench/v13_1_pipeline.py",
+    "bench/audit_v13_1.py",
+    "tests/test_v13_1.py"
+  ],
+  "code_sha256": {
+    "bench/v13_1_pipeline.py": "34dd647e20c7919b45cc1110f53825028e2b5713a6cc9cb7157a969c959653df",
+    "bench/audit_v13_1.py": "d6a77ee9cce3b5bc918f699c5fde5710b6cdbd08c5c70e1d2dfd87add8bf922f",
+    "tests/test_v13_1.py": "240d581ab727a9fc16b987775ff4780d6d524fd9534006b2f71348ef36aeedf8"
+  },
+  "v13_1_code_sha256": "61bbeeb3d240f9a935ee6475c10f54010e886f2b860f84d77112e7cd292b50ba",
+  "v13_protocol_lock_sha256": "ac6b22e3f499be37e028e88b74de044f4a9050234c0aa6d14e0aa202f07ac689",
+  "v13_code_sha256": "23c8174054db0a47822286806eeb9fb2094c550f0f86a392b01e74727260732a"
+}
