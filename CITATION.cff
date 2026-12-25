@@ -18,27 +18,35 @@ abstract: >-
   recall 0.5542, 138/189 hits/predictions, 0.01244 false alarms/day against a
   0.015/day budget). A single-shot read of the untouched 2017-2019 holdout
   (1,095 days, 32 events) yields precision = recall = F1 = 0.5938 (19/32) with
-  0.01187 false alarms/day. The 7.79 MB deployed payload enforces the 12 h
-  contract (pending before 12 h of observed run); all shipped hashes, strict
-  JSON results, causality probe and synthetic live contract are reproducible
-  from the public package. The 2020-2026 block is not read by v13/v13.1.
+  0.01187 false alarms/day (95% Wilson CI on P and R: [0.4226, 0.7448]). The
+  7.79 MB deployed payload enforces the 12 h contract (pending before 12 h of
+  observed run); all shipped hashes, strict JSON results, causality probe and
+  synthetic live contract are reproducible from the public package. The
+  2020-2026 block is not read by v13/v13.1. Version 4.9.1 revises the
+  manuscript, figures, summary tables, README, CITATION.cff, and SHA256SUMS.txt
+  for scientific and numerical consistency (citing ICMECAT, ARCANE, and PyTorch,
+  adding deployed platt_live maps, Wilson CIs, and cross-year event accounting)
+  while preserving the frozen v4.9.0 code snapshot and results byte-identical.
 authors:
   - family-names: "Manah"
     given-names: "Zar"
     alias: "Zar-Manah"
     orcid: "https://orcid.org/0009-0007-8443-8999"
     affiliation: "Independent Researcher, Madrid, Spain"
-version: "4.9.0"
-doi: "10.5281/zenodo.25583461"
+version: "4.9.1"
+doi: "10.5281/zenodo.25629137"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.24215019"
     description: "Zenodo Concept DOI representing all versions of HELIOS"
   - type: doi
+    value: "10.5281/zenodo.25629137"
+    description: "Zenodo Version 4.9.1 DOI"
+  - type: doi
     value: "10.5281/zenodo.25583461"
-    description: "Zenodo Version 4.9.0 DOI"
+    description: "Prior Zenodo Version 4.9.0 DOI (frozen code snapshot)"
 repository-code: "https://github.com/Zar-Manah/HELIOS-Space-Weather"
-date-released: "2026-12-23"
+date-released: "2026-12-25"
 license:
   - "MIT"
   - "CC-BY-4.0"

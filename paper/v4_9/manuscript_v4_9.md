@@ -2,13 +2,15 @@
 
 **Zar Manah** (Zar-Manah) · Independent Researcher, Madrid, Spain · ORCID [0009-0007-8443-8999](https://orcid.org/0009-0007-8443-8999)
 
-**Version:** 4.9.0 · **Release date:** 2026-12-23 · **Repository:** <https://github.com/Zar-Manah/HELIOS-Space-Weather> · **Concept DOI:** [10.5281/zenodo.24215019](https://doi.org/10.5281/zenodo.24215019) · **Version DOI:** `10.5281/zenodo.25583461`
+**Version:** 4.9.1 (scientifically & editorially revised manuscript and figures; frozen v4.9.0 code/results snapshot preserved unchanged) · **Published:** 2026-12-25 · **Repository (v4.9.0 tag):** <https://github.com/Zar-Manah/HELIOS-Space-Weather/tree/v4.9.0> · **Concept DOI:** [10.5281/zenodo.24215019](https://doi.org/10.5281/zenodo.24215019) · **Version 4.9.1 DOI:** [10.5281/zenodo.25629137](https://doi.org/10.5281/zenodo.25629137) · **Prior v4.9.0 DOI:** [10.5281/zenodo.25583461](https://doi.org/10.5281/zenodo.25583461)
 
 ---
 
 ## Abstract
 
-HELIOS v4.9 adds a frozen Layer-1 live meta-detection pipeline (v13/v13.1) for interplanetary coronal mass ejections (ICMEs) to the HELIOS public release, leaving the self-contained v4.8 browser cockpit unchanged. The protocol freezes five causal Stage-1 architectures (`unet`, `resconformer`, `gatedssm`, `gatedtcn`, `convnextlstm`; `cnnlstm` is prohibited), phase-aligned sliding probabilities, Platt calibration with a causal prior intercept shift, hysteresis decoding, and 51 pre-registered Stage-2 meta-classifier specifications over 25 native physics channels. Extending the Stage-2 decision prefix from 3 h to 12 h (36 → 144 five-minute rows, 198 causal features) raises out-of-fold (OOF) event F1 on 2006–2016 (4,018 days, 249 events) from **0.4491** to **0.6301** with an `extratrees` meta-classifier (precision 0.7302, recall 0.5542, 138/189 hits/predictions, false alarms 0.01244/day against a 0.015/day budget, median run-start offset +0.96 h). A single-shot read of the untouched 2017–2019 holdout (1,095 days, 32 catalogue events, 117 Stage-1 candidate runs) yields precision = recall = F1 = **0.5938** (19/32), false alarms 0.01187/day, and median run-start offset +1.25 h. The deployed 7.79 MB payload enforces the 12 h contract by reporting `pending=True` and p = 0 before 12 h of observed run. All shipped hashes, strict-JSON results, the 12 h causality probe, and the synthetic live contract are reproducible from the public package; the 2020–2026 block is not read by this protocol.
+HELIOS v4.9 adds a frozen Layer-1 live meta-detection pipeline (v13/v13.1) for interplanetary coronal mass ejections (ICMEs) to the HELIOS public release, leaving the self-contained v4.8 browser cockpit unchanged. The protocol freezes five causal Stage-1 architectures (`unet`, `resconformer`, `gatedssm`, `gatedtcn`, `convnextlstm`; `cnnlstm` is prohibited), phase-aligned sliding probabilities, Platt calibration with a causal prior intercept shift, hysteresis decoding, and 51 pre-registered Stage-2 meta-classifier specifications over 25 native physics channels. Extending the Stage-2 decision prefix from 3 h to 12 h (36 → 144 five-minute rows, 198 causal features) raises out-of-fold (OOF) event F1 on `[2006, 2017)` (calendar years 2006–2016; 4,018 days, 249 events) from **0.4491** (`blend:extratrees+lgbm@0.65`) to **0.6301** (`extratrees`; precision 0.7302 [95% Wilson CI: 0.6628, 0.7884], recall 0.5542 [0.4921, 0.6147], 138/189 hits/predictions, 50 false alarms = 0.01244/day against a 0.015/day budget, median run-start offset +0.96 h). Holding the estimator fixed, `extratrees` alone rises from **0.4297** (3 h) to **0.5133** (6 h) to **0.6301** (12 h). A single-shot read of the untouched `[2017, 2020)` holdout (calendar years 2017–2019; 1,095 days, 32 catalogue events, 117 Stage-1 candidate runs) yields precision = recall = F1 = **0.5938** (19/32; 95% Wilson CI on P and R: [0.4226, 0.7448]), 13 false alarms = 0.01187/day, and median run-start offset +1.25 h. The deployed 7.79 MB payload enforces the 12 h contract by reporting `pending=True` and *p* = 0 before 12 h of observed run. All shipped hashes, strict-JSON results, the 12 h causality probe, and the synthetic live contract are reproducible from the public package; the 2020–2026 block is not read by this protocol.
+
+**Keywords:** space weather, interplanetary coronal mass ejection, ICME, solar wind, meta-classifier, Platt calibration, causal inference, pre-registration, reproducibility
 
 ---
 
@@ -16,9 +18,9 @@ HELIOS v4.9 adds a frozen Layer-1 live meta-detection pipeline (v13/v13.1) for i
 
 HELIOS v4.8 delivered a zero-server browser cockpit for five-stage geomagnetic storm and CME forecasting evaluated on Solar Cycle 25 [1]. HELIOS v4.9 is an additive research release: it ships the frozen **Layer-1 live meta** pipeline v13 and its 12 h variant v13.1, including the deployed inference payload, the hash-locked protocol, the pre-registered evaluation code, and the complete OOF and single-shot holdout evidence. The v4.8 HTML cockpit, browser engines, and their benchmark results are not modified by this release.
 
-The scientific question addressed here is deliberately narrow: given causal multi-head Stage-1 ICME probabilities and a candidate run detected by the frozen hysteresis decoder, does a Stage-2 meta-classifier benefit from observing a longer causal prefix of the candidate (3 h versus 6 h versus 12 h) before committing to a positive decision? The answer is evaluated under a protocol that forbids touching the 2017–2019 reserve during any training, calibration, threshold or selection step, and forbids reading the 2020–2026 block entirely.
+The scientific question addressed here is deliberately narrow: given causal multi-head Stage-1 ICME probabilities and a candidate run detected by the frozen hysteresis decoder, does a Stage-2 meta-classifier benefit from observing a longer causal prefix of the candidate (3 h versus 6 h versus 12 h) before committing to a positive decision? The answer is evaluated under a protocol that forbids touching the `[2017, 2020)` reserve (calendar years 2017–2019) during any training, calibration, threshold, or selection step, and forbids reading the 2020–2026 block entirely.
 
-**Disclosure of sequence.** The v13 protocol (3 h Stage-2 horizon) was frozen on 2026-12-16 (lock generated 2026-12-16T20:16:24Z) before its OOF evaluation. After v13 OOF results were known (2026-12-19T08:48:45Z) and after a read-only OOF horizon diagnostic (2026-12-19T23:26:24Z), the 12 h horizon was frozen as the pre-registered v13.1 variant on 2026-12-20T08:29:18Z, before any v13.1 evaluation and before the holdout was read (2026-12-21T16:41:12Z). The 3 h → 12 h comparison is therefore a development-sequence result, not a blinded hypothesis test; the untouched 2017–2019 holdout is the only single-shot estimate of v13.1 performance. The horizon diagnostic additionally reports direct-fusion and forward-only alternatives that were not part of the pre-registered v13.1 specification set and are treated as exploratory.
+**Disclosure of sequence.** The v13 protocol (3 h Stage-2 horizon) was frozen on 2026-12-16 (lock generated `2026-12-16T20:16:24Z`) before its OOF evaluation (`2026-12-19T08:48:45Z`). After v13 OOF results were observed and after a read-only OOF horizon diagnostic (`2026-12-19T23:26:24Z`), the 12 h horizon was frozen as the pre-registered v13.1 variant on `2026-12-20T08:29:18Z`, before any v13.1 evaluation (`2026-12-20T08:41:45Z`) and before the holdout was read (`2026-12-21T16:41:12Z`). The 3 h → 12 h comparison is therefore a development-sequence result, not a blinded hypothesis test; the untouched `[2017, 2020)` holdout is the only single-shot estimate of v13.1 performance. The horizon diagnostic additionally reports direct-fusion and forward-only alternatives that were not part of the pre-registered v13.1 specification set and are treated as exploratory.
 
 ---
 
@@ -26,25 +28,43 @@ The scientific question addressed here is deliberately narrow: given causal mult
 
 ### 2.1 Native 5-minute dataset and event catalogue
 
-The v13 dataset is built on a uniform 5-minute grid from 1995-01-01 00:00 to 2026-07-31 00:00 (3,321,793 rows, 72 native columns) from OMNIWeb/Wind sources [2, 3]. Stage-2 physics comes from a separate 25-channel store aligned row-by-row to the same time index; Wind-dependent or unpublished channels are excluded by name (`na_np`, `w_perp`, `strahl_bi`, `RMS_SD_B`, `F_over_RMS` and the `pre1h_/pre6h_RMS_SD_B_*` family). The clean label catalogue (`icme_events_v13_clean.parquet`, 831 events, no duplicates, all `eval_ok`) is shipped with the public release; its SHA-256 `69efc21b…e9a5e01` matches the v13 protocol lock.
+The v13 dataset is built on a uniform 5-minute UTC grid from `1995-01-01 00:00` to `2026-07-31 00:00` (3,321,793 rows, 72 native columns) from OMNIWeb/Wind sources [2]. Stage-2 physics comes from a separate 25-channel store aligned row-by-row to the same time index; Wind-dependent or unpublished channels are excluded by name (`na_np`, `w_perp`, `strahl_bi`, `RMS_SD_B`, `F_over_RMS`, and the `pre1h_/pre6h_RMS_SD_B_*` family). The clean label catalogue (`icme_events_v13_clean.parquet`, **831** events spanning `1995-02-07` to `2026-07-04`, no duplicates, all `eval_ok=True`) merges Richardson & Cane [3] and HELIO4CAST ICMECAT [4] (`ICMECAT+RC`: 335, `RC`: 298, `ICMECAT`: 198); its SHA-256 `69efc21b…a5e01` matches the v13 protocol lock.
 
 ### 2.2 Temporal blocks and hard boundaries
 
-The pre-2020 timeline is partitioned into contiguous, expandable blocks (Figure 1a). The 1995 `warmup` block is excluded from every loss and selection. Stage-1 trains on `train` (1996–2004, 271 events) and selects on `val_select` (2004–2006, 54 events); OOF evaluation covers 2006–2016 (249 events); the 2017–2019 reserve (32 events) is a single-shot holdout. `DECISION_END = 2017-01-01` is enforced in code for every calibration, threshold and OOF fold; the holdout reader is the only path allowed up to `HOLDOUT_END = 2020-01-01`, and it refuses a second read by construction. No v13/v13.1 decision reads 2020–2026.
+Throughout this paper, all block intervals are half-open `[start, end)` in UTC (Figure 1a). The pre-2020 catalogue accounts for exactly **617** events (`11 + 271 + 54 + 249 + 32 = 617`); the remaining **214** events start on or after `2020-01-01` and are outside this protocol (`617 + 214 = 831`). The `warmup` block `[1995, 1996)` (11 events, 105,120 rows) is excluded from every loss and selection. Stage-1 base training uses `train` `[1996, 2004)` (271 events, 841,536 rows) and selects on `val_select` `[2004, 2006)` (54 events, 210,528 rows); OOF evaluation covers `oof_eval` `[2006, 2017)` (calendar years 2006–2016; 249 events, 1,157,184 rows); the `[2017, 2020)` reserve (calendar years 2017–2019; 32 events, 315,360 rows) is a single-shot holdout. `DECISION_END = 2017-01-01` is enforced in code for every calibration, threshold, and OOF fold; the holdout reader is the only path allowed up to `HOLDOUT_END = 2020-01-01`, and it refuses a second read by construction. No v13/v13.1 decision reads `2020–2026`.
 
-### 2.3 Stage-1 models, OOF folds and calibrated probability stream
+### 2.3 Stage-1 models, OOF folds, and calibrated probability stream
 
-Five causal architectures are admitted—`unet`, `resconformer`, `gatedssm`, `gatedtcn`, `convnextlstm`—with `cnnlstm` explicitly prohibited. The frozen training command uses `--causal 1 --crop 1152 --select soft`, 24 epochs, 180 steps, batch 8, Dice loss, seed 7, and five multitask heads with weights `(mo=0.3, sheath=0.4, icme=1.0, onset=0.25, end=0.25)`. Probabilities are computed in four UTC-day-aligned phases (`stride=288`, `crop=1152`) and never beyond the hard decision boundary. Each annual OOF fold `Y` (2006–2017) trains a copy strictly before `Y` and selects on a rolling pre-`Y` window with at least 20 events; `Y=2009` steps back to 2006–2009 (26 events), and the terminal fold 2017 uses 2015–2017 (46 events).
+Five causal PyTorch [7] architectures are admitted—`unet`, `resconformer`, `gatedssm`, `gatedtcn`, `convnextlstm`—with `cnnlstm` explicitly prohibited. The frozen training command uses `--causal 1 --crop 1152 --select soft`, 24 epochs, 180 steps, batch 8, Dice loss, seed 7, and five multitask heads with weights `(mo=0.3, sheath=0.4, icme=1.0, onset=0.25, end=0.25)`. Probabilities are computed in four UTC-day-aligned phases (`stride=288`, `crop=1152`) and never beyond the hard decision boundary. Each annual OOF fold *Y* ∈ {2006, …, 2017} trains strictly on `[1996, val_lo)` and selects on the rolling pre-*Y* window `[val_lo, Y)` with at least 20 catalogue events (moving `val_lo` back one year at a time if needed, never below 2000). Two boundary cases deserve explicit notation: `Y=2009` steps back to `[2006, 2009)` (3 calendar years, 1,096 phase days including leap-year 2008, **26** events), and the terminal fold `Y=2017` selects on `[2015, 2017)` (2 calendar years 2015–2016, 731 phase days including leap-year 2016, **46** events).
 
-Head 0 (`icme`) is calibrated by a Platt map [4] fitted only on out-of-sample phase rows of the preceding selection block, with a causal Bayesian intercept shift `Δb = logit(target_prior) − logit(prior_now)`, where the target prior is the mean `icme` phase label from 1996-01-01 up to the start of the fold's validation window (excluding the 1995 warm-up and every row at or after that window); the slope is unchanged. The target prior and realized raw priors vary strongly across solar-cycle phases (Table 2, Figure 2). Heads 1–4 remain uncalibrated, matching live inference. Candidate runs are decoded from the calibrated stream by hysteresis (open 0.35, close 0.15), causal median of three samples, minimum length 1 h, and merging of gaps up to 6 h.
+Head 0 (`icme`) is calibrated by a Platt map [6] fitted solely on out-of-sample phase rows of the preceding selection block, with a causal Bayesian prior intercept shift (slope *a* unchanged):
 
-### 2.4 Stage-2 meta-classifier, horizon, and lock discipline
+> **(1)** *p*_cal = σ(*a* · logit(*p*_raw) + *b*_fit + Δ*b*), Δ*b* = logit(*π*_target) − logit(*π*_now)
 
-For a candidate run `[s, e)`, Stage-2 features are built causally over `[s, s+k)` with `k = min(e−s, prefix_h/5 min)`: summary statistics of the five Stage-1 heads and 25 physics channels, pre-run context, shock/sheath descriptors, and physics extras (203 raw columns, 198 after excluding Wind-only tokens). The prefix horizon is `prefix_h = 3 h` (36 rows, v13) or `12 h` (144 rows, v13.1). The audit poisons every row from `s+k` forward and requires the feature matrix to be unchanged.
+where σ(*z*) = 1 / (1 + e^(−*z*)), logit(*p*) = ln(*p* / (1 − *p*)), *π*_now is the raw `icme` phase event fraction inside the fold's selection window `[val_lo, Y)`, and *π*_target is the historical mean `icme` phase label over `[1996-01-01, val_lo)` (excluding the 1995 warm-up and every row at or after `val_lo`). Heads 1–4 remain uncalibrated, matching live inference. Candidate runs are decoded from the calibrated stream by hysteresis (open 0.35, close 0.15), a causal 3-sample median filter, minimum length 1 h (12 rows), and gap merging up to 6 h (72 rows).
 
-For each OOF year `Y`, the Stage-2 Platt map and threshold are fitted only on candidates whose closing year `label_year < Y`; the threshold is the lexicographic maximum of `(event F1, −false alarms/day)` on a fixed 0.05–0.95 grid subject to `FA_BUDGET = 0.015/day` on the pre-`Y` candidates, and an empty prediction never wins. Six base families (`logreg`, `hgb`, `hgb3`, `extratrees`, `rf`, `lgbm`) and their 45 canonical blends (`0.35/0.5/0.65` weights) form the 51 pre-registered specs. Event matching uses greedy one-to-one ARCADE-style overlap (≥10% of catalogue event duration); a prediction counts as a false alarm if it overlaps no true run. Duplicates and unverified rows are removed before any evaluation.
+### 2.4 Stage-2 meta-classifier, metrics, and lock discipline
 
-Every artefact is bound by SHA-256: the v13 lock hashes the Spanish protocol document (`b59cbfaa…), 16 code files and their combined digest `23c81740…`, plus input hashes. The v13.1 lock adds three hashed files (combined `61bbeeb3…`) and binds the parent v13 lock and code hash. The deployed payload records both locks, the 198 feature names in fixed order, five `platt_live` maps, `seq_tau_h = 12.0`, and threshold 0.4.
+For a candidate run `[s, e)`, Stage-2 features are built causally over `[s, s + k)` with *k* = min(*e* − *s*, `prefix_h` / 5 min): summary statistics of the five Stage-1 heads and 25 physics channels, pre-run context, shock/sheath descriptors, and physics extras (203 raw columns, 198 after excluding Wind-only tokens). The prefix horizon is `prefix_h = 3 h` (36 rows, v13) or `12 h` (144 rows, v13.1). The causality audit poisons every row at or after `s + k` and requires the feature matrix to remain bit-identical.
+
+For each OOF year *Y*, the Stage-2 Platt map and threshold are fitted only on candidates whose closing year `label_year < Y`; the threshold maximizes `(event F1, −FA/day)` lexicographically on a fixed `0.05–0.95` grid (step 0.05) subject to `FA/day ≤ FA_BUDGET = 0.015` on pre-*Y* candidates, and an empty prediction never wins. Six base families (`logreg`, `hgb`, `hgb3`, `extratrees` [9], `rf` [8], `lgbm` [10], using scikit-learn [11] and NumPy [12]) and their 45 canonical pairwise blends (weights `0.35 / 0.50 / 0.65`) form the 51 pre-registered specifications.
+
+Given predicted runs *P* and true catalogue events *T* in an evaluation window of *D* days, greedy one-to-one matching pairs runs maximizing the overlap fraction *O*(*p*, *t*) = |*p* ∩ *t*| / |*t*|. Primary v13/v13.1 metrics (`wf_f1`, Tables 3–6) require *O*(*p*, *t*) ≥ 0.10 (Equation 2); the `ARCANE F1` diagnostic column in Table 3 follows the any-overlap (*O* > 0) matching convention introduced by ARCANE [5], though direct comparison with published ARCANE scores is **not** apples-to-apples (see Section 4).
+
+> **(2)** TP = |matched pairs with |*p* ∩ *t*| / |*t*| ≥ 0.10|  (*ARCANE F1* uses |*p* ∩ *t*| > 0)
+>
+> **(3)** Precision = TP / |*P*|, Recall = TP / |*T*|, F1 = 2 · Precision · Recall / (Precision + Recall)
+>
+> **(4)** FA/day = |{*p* ∈ *P* : *p* overlaps no event in *T*_ovlp}| / *D*
+>
+> **(5)** Start offset = median(*t*_start(*p*) − *t*_start(*t*)) [hours; matched TP pairs]
+>
+> **(6)** `confirm_delay_h` = median(*t*_confirm(*p*) − *t*_start(*t*)) vs. `trigger_delay_h` = median(*t*_trig(*p*) − *t*_start(*t*))
+
+Notice the distinction in Equations (5)–(6): **Start offset** (`median_delay_h`, Tables 4–6) measures how close the *onset boundary* of the matched hysteresis run lies to the catalogue start (negative = predicted run opened earlier), **not** how early an alert is issued in real time. Operational latency is captured by `confirm_delay_h` (Table 3, native rows: run start plus the 3 h / 6 h / 12 h prefix required before Stage-2 decides) or `trigger_delay_h` (exploratory continuous diagnostics). In Equation (4), *T*_ovlp includes any event overlapping the evaluation interval (including carryover tails from a preceding year), preventing valid detections of a prior-year event tail from being penalized as false alarms.
+
+Every artefact is bound by SHA-256: the v13 lock (`ac6b22e3…7ac689`) hashes the Spanish protocol document (`b59cbfaa…8699a`), 16 code files (combined digest `23c81740…732a`), and input hashes. The v13.1 lock (`fd43e8c5…52eea`) adds three hashed files (combined `61bbeeb3…b50ba`) and binds the parent v13 lock and code hash. The deployed payload records both locks, the 198 feature names in fixed order, five `platt_live` maps (Table 1b), `seq_tau_h = 12.0`, and threshold `0.4`.
 
 ---
 
@@ -52,11 +72,11 @@ Every artefact is bound by SHA-256: the v13 lock hashes the Spanish protocol doc
 
 ### 3.1 Stage-1 Platt calibration and causal prior shift
 
-Table 1 lists the base-block maps (731 phase rows, raw prior 0.0930, target prior 0.1321, shared shift +0.3948); Table 2 and Figure 2b report the per-year causal shift. The shift is largest in the 2008–2010 solar minimum (+1.47 to +1.77 logit), where the pre-window raw phase priors fall to 0.023–0.032, and turns slightly negative in 2013–2014 (−0.41, −0.44). Slopes range from 0.48 (`unet`) to 0.77 (`convnextlstm`), with correspondingly different raw calibration curves (Figure 2a).
+Table 1a lists the base-block maps (`[2004, 2006)`, 731 phase days, raw prior 0.0930, target prior 0.1321, shared Δ*b* = +0.3948). Table 1b lists the **deployed** `platt_live` maps stored inside `layer1_live_meta_v13_1.joblib` (fitted on the terminal fold `[2015, 2017)`, 731 phase days, raw prior 0.0752, target prior 0.0986, shared Δ*b* = +0.2955), which differ substantially from the base-block maps—most notably for `convnextlstm` (slope *a* increases from 0.7735 to 1.0385 and served *b* shifts from −1.9870 to −3.1043). Table 2 and Figure 2b report the causal intercept shift for every OOF year 2006–2016 plus the deployed 2017 shift: Δ*b* peaks during the 2008–2010 solar minimum (+1.473 to +1.765 logit, where raw pre-window priors fall to 0.0233–0.0315) and turns negative in 2013–2014 (−0.410, −0.439).
 
-**Table 1.** Stage-1 Platt maps on the 2004–2006 selection block.
+**Table 1a.** Stage-1 Platt maps on the base selection block `[2004, 2006)` (raw prior 0.0930; target prior 0.1321; shared Δ*b* = +0.3948 logit).
 
-| Architecture | Slope a | Unshifted b_fit | Shift Δb | Served b | n |
+| Architecture | Slope *a* | Unshifted *b*_fit | Shift Δ*b* | Served *b* | *n* phase rows |
 |---|---:|---:|---:|---:|---:|
 | `unet` | 0.4769 | −0.8239 | +0.3948 | −0.4292 | 731 |
 | `resconformer` | 0.4840 | −0.8665 | +0.3948 | −0.4717 | 731 |
@@ -64,9 +84,19 @@ Table 1 lists the base-block maps (731 phase rows, raw prior 0.0930, target prio
 | `gatedtcn` | 0.6184 | −0.7013 | +0.3948 | −0.3065 | 731 |
 | `convnextlstm` | 0.7735 | −2.3817 | +0.3948 | −1.9870 | 731 |
 
-**Table 2.** Causal Platt intercept shift by OOF year (shared by all five maps).
+**Table 1b.** Deployed Stage-1 `platt_live` maps stored in `layer1_live_meta_v13_1.joblib`, fitted on the terminal selection block `[2015, 2017)` (raw prior 0.0752; target prior 0.0986; shared Δ*b* = +0.2955 logit).
 
-| Year | Δb (logit) | Target prior | Raw prior | n phase rows |
+| Architecture | Slope *a* | Unshifted *b*_fit | Shift Δ*b* | Served *b* | *n* phase rows |
+|---|---:|---:|---:|---:|---:|
+| `unet` | 0.7263 | −1.9970 | +0.2955 | −1.7015 | 731 |
+| `resconformer` | 0.6920 | −2.0969 | +0.2955 | −1.8014 | 731 |
+| `gatedssm` | 0.6473 | −2.0273 | +0.2955 | −1.7318 | 731 |
+| `gatedtcn` | 0.5565 | −0.7194 | +0.2955 | −0.4239 | 731 |
+| `convnextlstm` | 1.0385 | −3.3999 | +0.2955 | −3.1043 | 731 |
+
+**Table 2.** Causal Platt intercept shift Δ*b* = logit(*π*_target) − logit(*π*_now) by OOF year (shared by all five architectures; final row is the deployed 2017 holdout map).
+
+| Year *Y* | Δ*b* (logit) | Target prior *π*_target | Raw prior *π*_now | *n* phase rows |
 |---|---:|---:|---:|---:|
 | 2006 | +0.395 | 0.1321 | 0.0930 | 731 |
 | 2007 | +0.665 | 0.1274 | 0.0699 | 730 |
@@ -79,33 +109,34 @@ Table 1 lists the base-block maps (731 phase rows, raw prior 0.0930, target prio
 | 2014 | −0.439 | 0.0946 | 0.1395 | 731 |
 | 2015 | +0.052 | 0.0990 | 0.0945 | 730 |
 | 2016 | +0.176 | 0.0996 | 0.0849 | 730 |
+| **2017 (live)** | **+0.296** | **0.0986** | **0.0752** | **731** |
 
 ### 3.2 Horizon sweep and Stage-2 OOF performance
 
-Table 3 and Figure 3a compare the native Stage-2 horizon sweep with exploratory diagnostics. Extending the native prefix from 3 h to 6 h to 12 h raises OOF F1 from 0.4491 to 0.5349 to **0.6301**, with precision increasing from 0.6418 to 0.7302 and recall from 0.3454 to 0.5542; all three native operating points stay within the 0.015/day aggregate false-alarm budget. The selected spec changes from `blend:extratrees+lgbm@0.65` at 3 h to `blend:extratrees+hgb@0.65` at 6 h and to the single `extratrees` at 12 h. The forward-only continuous diagnostic is close in F1 (0.6275) but lower in precision (0.6857 vs 0.7302) and ARCADE F1 (0.6712 vs 0.7207); direct-fusion variants remain below 0.59. These diagnostics use different feature sets, smoothing and event-matching delays and are not pre-registered v13.1 candidates.
+Table 3 and Figure 3a compare the native Stage-2 horizon sweep with exploratory diagnostics. Extending the native prefix from 3 h to 6 h to 12 h raises the per-horizon winning OOF F1 from 0.4491 (`blend:extratrees+lgbm@0.65`) to 0.5349 (`blend:extratrees+hgb@0.65`) to **0.6301** (`extratrees`), with precision rising from 0.6418 to 0.7302 and recall from 0.3454 to 0.5542; all three native operating points stay within the 0.015/day aggregate budget. Holding the Stage-2 learner fixed across horizons yields an even larger controlled gain for `extratrees`: F1 = **0.4297** at 3 h (*P* = 0.6328, *R* = 0.3253, 81/128, FA = 0.01145/day) → **0.5133** at 6 h (*P* = 0.6463, *R* = 0.4257, 106/164, FA = 0.01369/day) → **0.6301** at 12 h (`ΔF1 = +0.2004`). The exploratory forward-only continuous diagnostic approaches native 12 h in F1 (0.6275) with higher recall (0.5783) and shorter median trigger latency (10.38 h vs. 12.96 h confirmation), but lower precision (0.6857 vs. 0.7302) and lower `ARCANE F1` (0.6712 vs. 0.7207).
 
-**Table 3.** OOF 2006–2016 horizon and method comparison (4,018 days, 249 events). Native rows report `confirm_delay_h`; direct-fusion and forward-only rows report `trigger_delay_h` (see `bench/diag_v13_oof_horizons.py`), which are different delay definitions from the `median_delay_h` run-start offsets in Tables 4–6.
+**Table 3.** OOF `[2006, 2017)` horizon and method comparison (4,018 days, 249 events). Native rows report `confirm_delay_h`; exploratory rows report `trigger_delay_h`. `early_frac` is the fraction of matched TP runs confirmed while still open; `ARCANE F1` uses any-overlap matching (*O* > 0) [5].
 
-| Method | Winning spec | F1 | Prec | Rec | TP/pred | FA/day | Delay (h) | ARCADE F1 |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| native 3 h (v13) | `blend:extratrees+lgbm@0.65` | 0.4491 | 0.6418 | 0.3454 | 86/134 | 0.01170 | 4.00 confirm | 0.5274 |
-| direct fusion min 12 | `direct:min_len=12` | 0.4677 | 0.6144 | 0.3775 | 94/153 | 0.00871 | 10.79 trigger | 0.4973 |
-| native 6 h | `blend:extratrees+hgb@0.65` | 0.5349 | 0.6687 | 0.4458 | 111/166 | 0.01319 | 7.00 confirm | 0.6227 |
-| direct fusion min 24 | `direct:min_len=24` | 0.5856 | 0.6667 | 0.5221 | 130/195 | 0.01195 | 11.21 trigger | 0.6168 |
-| forward-only flow | `flow:min_len=24` | 0.6275 | 0.6857 | 0.5783 | 144/210 | 0.01170 | 10.38 trigger | 0.6712 |
-| **native 12 h (v13.1)** | **`extratrees`** | **0.6301** | **0.7302** | **0.5542** | **138/189** | **0.01244** | **12.96 confirm** | **0.7207** |
+| Method | Winning spec | F1 | Prec | Rec | TP/pred | FA/day | Delay (h) | `early_frac` | ARCANE F1 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| native 3 h (v13) | `blend:extratrees+lgbm@0.65` | 0.4491 | 0.6418 | 0.3454 | 86/134 | 0.01170 | 4.00 confirm | 1.000 | 0.5274 |
+| direct fusion, min 12 | `direct:min_len=12` | 0.4677 | 0.6144 | 0.3775 | 94/153 | 0.00871 | 10.79 trigger | 1.000 | 0.4973 |
+| native 6 h | `blend:extratrees+hgb@0.65` | 0.5349 | 0.6687 | 0.4458 | 111/166 | 0.01319 | 7.00 confirm | 0.964 | 0.6227 |
+| direct fusion, min 24 | `direct:min_len=24` | 0.5856 | 0.6667 | 0.5221 | 130/195 | 0.01195 | 11.21 trigger | 1.000 | 0.6168 |
+| forward-only flow | `flow:min_len=24` | 0.6275 | 0.6857 | 0.5783 | 144/210 | 0.01170 | 10.38 trigger | 0.993 | 0.6712 |
+| **native 12 h (v13.1)** | `extratrees` | **0.6301** | **0.7302** | **0.5542** | **138/189** | **0.01244** | **12.96 confirm** | 0.928 | **0.7207** |
 
-Table 4 lists the top 10 of the 51 pre-registered v13.1 specs and all six single models (full ranking in `RESULTS_TABLE.md`). The top ten are tightly clustered between F1 0.6219 and 0.6301 and all satisfy the aggregate budget; among single models `logreg` is the only one that exceeds it (0.01618/day, F1 0.5471), and blends involving `logreg` can inherit that violation. Figure 3b shows the top-10 ranking.
+Table 4 lists the top 10 of the 51 pre-registered v13.1 specifications and all six single models (total predictions range from **186** for `logreg` to **201** for `blend:hgb+lgbm@0.5`). The top ten are tightly clustered within `ΔF1 = 0.0082` (0.6219–0.6301); Figure 3b shows this spread honestly as a Cleveland dot plot rather than a truncated bar chart. Fourteen of the 51 specs fail the aggregate 0.015/day budget: `logreg` (0.01618/day), 12 pairwise blends involving `logreg`, and `blend:hgb+lgbm@0.35` (0.01593/day, F1 = 0.6198).
 
-**Table 4.** Selected v13.1 OOF specs at 12 h (top 10 plus all singles; 189–201 predictions).
+**Table 4.** Selected v13.1 OOF specifications at 12 h (top 10 plus all six single models; 4,018 days, 249 events, **186–201** predictions). “Start offset” is Equation (5) (not a warning lead time). “Budget” indicates `aggregate.meets_budget` (realised aggregate 2006–2016 FA/day ≤ 0.015/day). †Exact tie (`F1 = 0.6261`, `P = 0.7128`, `R = 0.5582`, `FA/day = 0.01369`, `pred = 195`, `TP = 139`).
 
-| Spec | F1 | Prec | Rec | Pred | TP | FA/day | Start offset (h) | Budget |
+| Spec (v13.1, 12 h) | F1 | Prec | Rec | Pred | TP | FA/day | Start offset (h) | Budget |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | `extratrees` | 0.6301 | 0.7302 | 0.5542 | 189 | 138 | 0.01244 | +0.96 | yes |
 | `blend:extratrees+hgb@0.35` | 0.6275 | 0.7165 | 0.5582 | 194 | 139 | 0.01344 | +1.00 | yes |
 | `blend:extratrees+hgb3@0.65` | 0.6264 | 0.7071 | 0.5622 | 198 | 140 | 0.01419 | +1.00 | yes |
-| `blend:extratrees+hgb@0.5` | 0.6261 | 0.7128 | 0.5582 | 195 | 139 | 0.01369 | +1.00 | yes |
-| `blend:lgbm+rf@0.5` | 0.6261 | 0.7128 | 0.5582 | 195 | 139 | 0.01369 | +1.00 | yes |
+| `blend:lgbm+rf@0.5`† | 0.6261 | 0.7128 | 0.5582 | 195 | 139 | 0.01369 | +1.00 | yes |
+| `blend:extratrees+hgb@0.5`† | 0.6261 | 0.7128 | 0.5582 | 195 | 139 | 0.01369 | +1.00 | yes |
 | `blend:lgbm+rf@0.35` | 0.6247 | 0.7092 | 0.5582 | 196 | 139 | 0.01394 | +1.00 | yes |
 | `blend:extratrees+rf@0.65` | 0.6244 | 0.7150 | 0.5542 | 193 | 138 | 0.01344 | +0.96 | yes |
 | `blend:extratrees+hgb3@0.5` | 0.6233 | 0.7056 | 0.5582 | 197 | 139 | 0.01419 | +1.00 | yes |
@@ -117,87 +148,97 @@ Table 4 lists the top 10 of the 51 pre-registered v13.1 specs and all six single
 | `lgbm` | 0.5917 | 0.6898 | 0.5181 | 187 | 129 | 0.01444 | +1.00 | yes |
 | `logreg` | 0.5471 | 0.6398 | 0.4779 | 186 | 119 | 0.01618 | +1.00 | **no** |
 
-**Table 5.** Per-year v13.1 OOF results for the selected `extratrees` meta-classifier.
+### 3.3 Per-year OOF behaviour and single-shot holdout
 
-| Year | Thr | Pred | True | TP | Prec | Rec | F1 | Start offset (h) | FA/day | Pre-Y F1 | Pre-Y FA/day |
+Table 5 reports the per-year v13.1 OOF breakdown for `extratrees`. Across `[2006, 2017)`, aggregate precision is **0.7302** (95% Wilson CI: [0.6628, 0.7884]), recall is **0.5542** ([0.4921, 0.6147]), and F1 is **0.6301**. Although pre-*Y* thresholds keep cumulative prior false alarms below 0.015/day (`Pre-Y FA/day` = 0.00548–0.01369), realised annual rates exceed the budget in **5 of 11** OOF years (2009, 2010, 2012, 2013, and 2014; peak 0.03288/day in 2014), even while the aggregate rate (0.01244/day) stays inside budget. Per-year F1 ranges from 0.4286 (2007, 7 events) to 0.7857 (2006, 15 events).
+
+**Table 5.** Per-year v13.1 OOF results for `extratrees` (12 h). Bold FA/day values exceed 0.015/day.
+
+| Year | Thr | Pred | True | TP | Prec | Rec | F1 | Start offset (h) | FA/day | Pre-*Y* F1 | Pre-*Y* FA/day |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 2006 | 0.55 | 13 | 15 | 11 | 0.8462 | 0.7333 | 0.7857 | −1.25 | 0.00548 | 0.6067 | 0.00958 |
 | 2007 | 0.35 | 7 | 7 | 3 | 0.4286 | 0.4286 | 0.4286 | +0.83 | 0.01096 | 0.6667 | 0.01277 |
 | 2008 | 0.55 | 4 | 5 | 3 | 0.7500 | 0.6000 | 0.6667 | +4.42 | 0.00273 | 0.6400 | 0.00548 |
-| 2009 | 0.50 | 16 | 17 | 10 | 0.6250 | 0.5882 | 0.6061 | +2.17 | 0.01644 | 0.6377 | 0.00657 |
-| 2010 | 0.35 | 21 | 22 | 13 | 0.6190 | 0.5909 | 0.6047 | +1.25 | 0.02192 | 0.6230 | 0.01232 |
+| 2009 | 0.50 | 16 | 17 | 10 | 0.6250 | 0.5882 | 0.6061 | +2.17 | **0.01644** | 0.6377 | 0.00657 |
+| 2010 | 0.35 | 21 | 22 | 13 | 0.6190 | 0.5909 | 0.6047 | +1.25 | **0.02192** | 0.6230 | 0.01232 |
 | 2011 | 0.35 | 20 | 39 | 19 | 0.9500 | 0.4872 | 0.6441 | +1.25 | 0.00274 | 0.6278 | 0.01251 |
-| 2012 | 0.40 | 29 | 44 | 22 | 0.7586 | 0.5000 | 0.6027 | +0.08 | 0.01913 | 0.6214 | 0.01129 |
-| 2013 | 0.40 | 24 | 32 | 18 | 0.7500 | 0.5625 | 0.6429 | +0.79 | 0.01644 | 0.6319 | 0.01369 |
-| 2014 | 0.45 | 25 | 23 | 13 | 0.5200 | 0.5652 | 0.5417 | +0.67 | 0.03288 | 0.6308 | 0.01204 |
+| 2012 | 0.40 | 29 | 44 | 22 | 0.7586 | 0.5000 | 0.6027 | +0.08 | **0.01913** | 0.6214 | 0.01129 |
+| 2013 | 0.40 | 24 | 32 | 18 | 0.7500 | 0.5625 | 0.6429 | +0.79 | **0.01644** | 0.6319 | 0.01369 |
+| 2014 | 0.45 | 25 | 23 | 13 | 0.5200 | 0.5652 | 0.5417 | +0.67 | **0.03288** | 0.6308 | 0.01204 |
 | 2015 | 0.45 | 20 | 30 | 18 | 0.9000 | 0.6000 | 0.7200 | −1.00 | 0.00548 | 0.6188 | 0.01220 |
 | 2016 | 0.45 | 10 | 17 | 8 | 0.8000 | 0.4706 | 0.5926 | +0.38 | 0.00546 | 0.6335 | 0.01232 |
-| **Agg.** | — | **189** | **249** | **138** | **0.7302** | **0.5542** | **0.6301** | **+0.96** | **0.01244** | — | — |
+| **Aggregate** | — | **189** | **249**‡ | **138** | **0.7302** | **0.5542** | **0.6301** | **+0.96** | **0.01244**§ | — | — |
 
-The threshold selected on pre-`Y` data varies between 0.35 and 0.55, yet the realised annual false-alarm rate exceeds the 0.015/day budget in 5 of 11 OOF years (2009, 2010, 2012, 2013, 2014; maximum 0.03288/day in 2014) even though the aggregate 0.01244/day is within budget. Per-year F1 ranges from 0.4286 (2007, 7 events) to 0.7857 (2006, 15 events). The start offset is the median `(predicted run start − catalogue event start)` in hours; negative values indicate earlier prediction starts, not a warning lead-time guarantee.
+*‡Sum of per-year `True` counts is 251 rather than 249 because two catalogue events cross January 1 UTC: `2005-12-31T04:00Z → 2006-01-01T17:00Z` (included in 2006's overlap slice, absent from `[2006, 2017)` start-bounded `tr_agg`) and `2015-12-31T00:19Z → 2016-01-02T11:00Z` (counted in both 2015 and 2016). §Aggregate FA/day is `50 / 4,018 = 0.01244` (not `51 / 4,018 = 0.01269`) because one prediction in early 2006 overlaps the `2005-12-31` carryover event in `T_ovlp` (250 events) and is therefore excluded from false alarms under Equation (4).*
 
-### 3.3 Single-shot holdout (2017–2019)
+The deployed 12 h `extratrees` payload (threshold `0.4`, filtering 117 Stage-1 candidate runs) was read once on `[2017, 2020)` (1,095 days, 32 catalogue events): 32 predicted runs, 19 true positives, and 13 false positives, yielding precision = recall = **F1 = 0.5938** (95% Wilson CI on P and R: [0.4226, 0.7448]), **FA/day = 0.01187** (`13 / 1,095`), and median run-start offset **+1.25 h** (Table 6, Figure 4). Per-year F1 is 0.5926 (2017), 0.5714 (2018), and 0.6250 (2019); 2017 exceeds the 0.015/day budget (`7 / 365 = 0.01918/day`), while 2018 and 2019 each record `3 / 365 = 0.00822/day`. The point estimate sits 0.0363 below OOF F1 (0.5938 vs. 0.6301), well within the wide binomial sampling uncertainty at *n* = 32.
 
-The 12 h `extratrees` payload (threshold 0.4, 117 Stage-1 candidate runs before meta-filtering) was evaluated once on 2017–2019: 32 predicted runs, 32 catalogue events, 19 true positives, giving precision = recall = **F1 = 0.5938**, false alarms 0.01187/day (within the 0.015 budget), and median run-start offset +1.25 h (Table 6, Figure 4). Per-year F1 is 0.5926 (2017), 0.5714 (2018), and 0.6250 (2019). The 2017 false-alarm rate (0.01918/day) exceeds the daily budget, while 2018 and 2019 are 0.00822/day each. The holdout F1 is 0.0363 below the OOF aggregate (0.5938 vs 0.6301), a modest degradation on 32 events.
+**Table 6.** Single-shot holdout `[2017, 2020)` (1,095 days, 32 catalogue events, 117 Stage-1 candidate runs, deployed threshold `0.4`, `extratrees`, 12 h). Bold FA/day exceeds 0.015/day.
 
-**Table 6.** Single-shot holdout 2017–2019.
-
-| Year | Pred | True | TP | Prec | Rec | F1 | Start offset (h) | FA/day |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 2017 | 15 | 12 | 8 | 0.5333 | 0.6667 | 0.5926 | +1.08 | 0.01918 |
-| 2018 | 9 | 12 | 6 | 0.6667 | 0.5000 | 0.5714 | +2.46 | 0.00822 |
-| 2019 | 8 | 8 | 5 | 0.6250 | 0.6250 | 0.6250 | +1.92 | 0.00822 |
-| **Total** | **32** | **32** | **19** | **0.5938** | **0.5938** | **0.5938** | **+1.25** | **0.01187** |
+| Holdout year | Pred | True | TP | FP | Prec | Rec | F1 | Start offset (h) | FA/day |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2017 | 15 | 12 | 8 | 7 | 0.5333 | 0.6667 | 0.5926 | +1.08 | **0.01918** |
+| 2018 | 9 | 12 | 6 | 3 | 0.6667 | 0.5000 | 0.5714 | +2.46 | 0.00822 |
+| 2019 | 8 | 8 | 5 | 3 | 0.6250 | 0.6250 | 0.6250 | +1.92 | 0.00822 |
+| **Total** | **32** | **32** | **19** | **13** | **0.5938** | **0.5938** | **0.5938** | **+1.25** | **0.01187** |
 
 ### 3.4 Deployed live contract and reproducibility
 
-The shipped payload (`checkpoints/v13/layer1_live_meta_v13_1.joblib`, 7,786,170 bytes, SHA-256 `e32e427c…5f84`) contains `seq_tau_h = 12.0`, `stage2_contract = "v13"`, 198 ordered features, five `platt_live` maps, the fitted `extratrees` pipeline and threshold 0.4. In live inference, an open candidate run younger than 12 h that reaches the latest 5-minute block returns `pending=True`, `decision_at_h=12.0`, and `p_meta_icme=0.0`; once 12 h are observed, the 198 features are built causally (using the payload's `hyst_open=0.35`) and the calibrated probability is compared with the threshold. On a synthetic end-to-end fixture, a long run (age 33.25 h) returns p = 0.6710 with `pending=False`, while a short run (age 8.25 h) returns p = 0 with `pending=True`.
+The shipped payload (`checkpoints/v13/layer1_live_meta_v13_1.joblib`, 7,786,170 bytes, SHA-256 `e32e427c…35f84`) stores `seq_tau_h = 12.0`, `stage2_contract = "v13"`, 198 ordered features, the five `platt_live` maps of Table 1b, the fitted `extratrees` pipeline, and threshold `0.4`. During live inference, an open candidate run younger than 12 h at the latest 5-minute block returns `pending=True`, `decision_at_h=12.0`, and `p_meta_icme=0.0`; once 12 h are observed, the 198 causal features are evaluated (using `hyst_open=0.35`) and compared against `0.4`. Two distinct synthetic end-to-end probes are logged: the public verifier (`verify_v13_1.py`, `results/verify_v13_1.log`) yields *p* = **0.6710** (raw 0.6734, age 33.25 h, `pending=False`) and *p* = 0.0 (age 8.25 h, `pending=True`), while the source-tree audit (`bench/audit_v13_1.py`, `results/audit_v13_1_full_tree.log`) yields *p* = **0.7159** (`pending=False`) and *p* = 0.0 (`pending=True`) on its own probe fixture.
 
-The public verifier (`verify_v13_1.py`) passes all checks (raw log in `results/verify_v13_1.log`): 16 v13 + 3 v13.1 hashed files and the protocol document match their locks; the shipped event catalogue hashes to the locked value; all result JSONs parse strictly (no `NaN`/`Infinity`) and their recorded metrics recompute; the payload contract matches; poisoning all 25 physics channels and probabilities after `s+144` (cut row 344 in the audit probe) leaves all 198 Stage-2 features unchanged; the synthetic live contract returns the expected long/short states; and `pytest tests -q` reports **46 passed, 1 skipped**. The single skipped test (`test_v13_artifacts_contract`) requires the 393 MB dataset and 233 MB physics array that are not redistributed. A full-tree audit log from the source tree, including validation of all 120 Stage-1 probability caches, is archived at `results/audit_v13_1_full_tree.log`; reproducing that run requires rebuilding the heavy caches from the frozen pipeline.
+The public verifier passes all checks: 16 v13 + 3 v13.1 hashed files and the protocol document match their locks; the shipped event catalogue matches its locked hash; all result JSONs parse strictly (no `NaN`/`Infinity`) and recompute cleanly; poisoning all 25 physics channels and probabilities at or after `s + 144` (cut row 344) leaves all 198 Stage-2 features unchanged; and `pytest tests -q` reports **46 passed, 1 skipped**. The single skipped test (`test_v13_artifacts_contract`) requires the 393 MB dataset and 233 MB physics array that are not redistributed. The archived full-tree log additionally validates all 120 Stage-1 probability caches.
 
 ---
 
 ## 4. Limitations and Negative Results
 
-- **Development sequence, not a blinded horizon test.** The 12 h horizon was frozen as v13.1 only after the 3 h v13 OOF results were observed. The only untouched estimate is the 2017–2019 holdout (32 events), whose F1 0.5938 is 0.0363 below the 0.6301 OOF figure; with 32 events the uncertainty is wide. No 2020–2026 performance is claimed for v13/v13.1.
-- **Per-year false-alarm budget is not guaranteed.** Threshold selection controls cumulative pre-`Y` false alarms under 0.015/day, but realised annual rates exceed the budget in 5 of 11 OOF years and in 2017 of the holdout (0.01918/day). Aggregate rates are within budget (0.01244 OOF, 0.01187 holdout).
-- **Specification selection over 51 candidates.** The winning `extratrees` spec was chosen by OOF F1 under the budget across 51 pre-registered candidates; the top ten are separated by less than 0.009 F1, and no statistical significance is claimed for the ranking differences. `logreg` fails the aggregate OOF false-alarm budget (0.01618/day).
-- **Strong prior drift in solar minimum.** The causal Platt intercept shift reaches +1.765 logit in 2009 (raw prior 0.0237, target 0.1243) and −0.439 in 2014; the maps extrapolate a historical 1996–val_lo target prior across large regime changes and keep slopes fixed.
-- **Delayed decision by design.** The 12 h prefix means a decision cannot be issued before 12 h of an observed candidate run (`pending=True` before that); this trades latency for better meta-classification and is a deployment constraint, not an early-warning guarantee.
-- **Exploratory diagnostics are not pre-registered.** Direct-fusion and forward-only results come from a read-only OOF diagnostic with different features, smoothing and delays; they are reported for context only and cannot be compared as equivalent locked pipelines.
-- **Heavy artefacts excluded from the public repository.** The 393 MB dataset, 233 MB physics store, 16 MB multitask file, 120 probability caches and Stage-1 `.pt` checkpoints are not shipped. Their SHA-256 values are pinned in the locks, and the dataset/caches are rebuildable from raw sources with the frozen code, but the public package alone cannot recompute the Stage-1 stream or the payload from raw data. One test is skipped accordingly.
-- **Rounded summary metrics.** Result JSONs store metrics to four decimal places for precision, recall, F1 and delays; recomputation from counts reproduces them exactly after rounding.
+- **Development sequence, not a blinded horizon test.** The 12 h horizon was frozen as v13.1 only after 3 h v13 OOF results were observed. Only `[2017, 2020)` (32 events) is untouched; its Wilson 95% CI on P = R = 0.5938 spans `[0.4226, 0.7448]` (±16 pp), so small F1 differences cannot be resolved. No 2020–2026 performance is claimed for v13/v13.1.
+- **Not apples-to-apples with published ARCANE scores.** Although Table 3 includes an `ARCANE F1` diagnostic using any-overlap matching [5], HELIOS v13/v13.1 is **not** directly comparable to ARCANE's published Space Weather Table 1 results (NOAA RTSW 1998–2024, 10-min cadence, 7.1-day window, ICMECAT v2.3, higher false-alarm operating point). Direct benchmarking requires evaluating on identical inputs, catalogue, and matching rules.
+- **Per-year false-alarm budget is not guaranteed.** Cumulative pre-*Y* selection controls `FA/day ≤ 0.015`, yet realised annual rates exceed budget in 5 of 11 OOF years (max 0.03288/day in 2014) and in 2017 of the holdout (0.01918/day). Only the aggregates meet budget (0.01244 OOF, 0.01187 holdout).
+- **Specification selection over 51 candidates.** The winning `extratrees` spec was chosen by aggregate OOF F1 under the budget across 51 candidates; the top ten span only 0.0082 F1, and no statistical significance is claimed for rank order. Fourteen of 51 specs fail the aggregate budget (`logreg`, 12 `logreg` blends, and `blend:hgb+lgbm@0.35`).
+- **Strong solar-minimum prior drift.** The causal Platt shift reaches +1.765 logit in 2009 (`π_now = 0.0237`, `π_target = 0.1243`) and −0.439 in 2014; slopes remain fixed while intercepts extrapolate historical priors across regime changes.
+- **Delayed confirmation by design.** The 12 h prefix forbids emitting a decision before 12 h of an observed run (`pending=True` prior to that); `Start offset` (median +0.96 h OOF, +1.25 h holdout) reflects run-onset alignment, **not** alert latency (median confirmation latency is 12.96 h in Table 3).
+- **Exploratory diagnostics are not pre-registered.** Direct-fusion and forward-only rows use different features, smoothing, and trigger latency definitions and are provided solely as context.
+- **Heavy artefacts excluded from the public package.** The 393 MB dataset, 233 MB physics store, 16 MB multitask file, 120 probability caches, and Stage-1 `.pt` checkpoints are pinned by SHA-256 in the locks but not redistributed; reproducing Stage-1 training from raw sources requires rebuilding those artefacts locally.
+- **Rounded summary metrics.** Result JSONs store precision, recall, F1, and delays to four (or two) decimal places; recomputations match within rounding tolerance.
 
 ---
 
-## 5. Reproducibility and Data Availability
+## 5. Reproducibility, Data Availability, and Licensing
 
-The public repository ships the frozen code (`bench/`, `collector/`, `models/`), the tests (`tests/`), the hash-locked Spanish protocol plus an English translation and v13.1 addendum (`docs/`), the clean event catalogue, the result JSONs, the deployment payload, the verification logs, and this manuscript. From the repository root:
+The public repository ships the frozen code (`bench/`, `collector/`, `models/`), tests (`tests/`), the hash-locked Spanish protocol plus English translation and v13.1 addendum (`docs/`), clean event catalogue, result JSONs, deployment payload, verification logs, and this manuscript. From the repository root:
 
 ```bash
 pip install -r requirements.txt
-python3 verify_v13_1.py --pytest
-python3 -m pytest tests -q           # 46 passed, 1 skipped
-python3 paper/v4_9/make_figures.py   # regenerates the four figures
+python3 verify_v13_1.py --pytest   # all checks pass
+python3 -m pytest tests -q         # 46 passed, 1 skipped
 ```
 
-Key hashes: protocol document `b59cbfaa…`; v13 lock `ac6b22e3…`, combined code `23c81740…`; v13.1 lock `fd43e8c5…`, combined code `61bbeeb3…`; payload `e32e427c…`; event catalogue `69efc21b…`. The 2020–2026 block is not read by v13/v13.1. The unchanged HELIOS v4.8 zero-server cockpit and its Solar Cycle 25 benchmarks remain available from the repository and the v4.8 version DOI [1, 5]. Code is MIT-licensed; manuscripts, figures and datasets are CC BY 4.0. This release is archived at the concept DOI [10.5281/zenodo.24215019](https://doi.org/10.5281/zenodo.24215019) and version DOI `10.5281/zenodo.25583461`.
+Key SHA-256 digests: protocol document `b59cbfaa…8699a`; v13 lock `ac6b22e3…7ac689`, combined code `23c81740…732a`; v13.1 lock `fd43e8c5…52eea`, combined code `61bbeeb3…b50ba`; deployed payload `e32e427c…35f84`; clean event catalogue `69efc21b…a5e01`. The unchanged HELIOS v4.8 browser cockpit and Solar Cycle 25 benchmarks remain available under the v4.8 DOI [1] and release tag [13]. In Zenodo v4.9.1, `HELIOS_v4.9.0_repository.tar.gz` preserves the frozen v4.9.0 code, lock, catalogue, and log snapshot byte-identical, while the manuscript, figures, `RESULTS_TABLE.md`, `README.md`, `CITATION.cff`, and `SHA256SUMS.txt` carry this editorial/scientific revision (matched on GitHub tag `v4.9.1`; no model, lock, or evaluation number was changed). Code is MIT-licensed; manuscripts, figures, and datasets are CC BY 4.0. Archived at concept DOI [10.5281/zenodo.24215019](https://doi.org/10.5281/zenodo.24215019), version 4.9.1 DOI [10.5281/zenodo.25629137](https://doi.org/10.5281/zenodo.25629137), and prior v4.9.0 DOI [10.5281/zenodo.25583461](https://doi.org/10.5281/zenodo.25583461).
 
 ---
 
 ## References
 
-1. Manah, Z. (2026). *HELIOS v4.8: A Zero-Server Self-Contained Space Weather Cockpit with Schmitt-Triggered Magnetic-Obstacle Detection, Conformalized 3DCORE Bounds, and Solar Cycle 25 Evaluation.* Zenodo, DOI [10.5281/zenodo.24641650](https://doi.org/10.5281/zenodo.24641650).
+1. Manah, Z. (2026). *HELIOS v4.8: A Zero-Server Self-Contained Space Weather Cockpit with Schmitt-Triggered Magnetic-Obstacle Detection, Conformalized 3DCORE Bounds, and Solar Cycle 25 Evaluation.* Zenodo. DOI [10.5281/zenodo.24641650](https://doi.org/10.5281/zenodo.24641650).
 2. King, J. H., & Papitashvili, N. E. (2005). Solar wind spatial scales in and comparisons of hourly Wind and ACE plasma and magnetic field data. *Journal of Geophysical Research: Space Physics*, 110, A02104. DOI [10.1029/2004JA010649](https://doi.org/10.1029/2004JA010649).
 3. Richardson, I. G., & Cane, H. V. (2010). Near-Earth Interplanetary Coronal Mass Ejections During Solar Cycle 23 (1996–2009): Catalogue and Summary of the Solar Cycle. *Solar Physics*, 264, 189–237. DOI [10.1007/s11207-010-9559-9](https://doi.org/10.1007/s11207-010-9559-9).
-4. Platt, J. C. (1999). Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods. In *Advances in Large Margin Classifiers*, MIT Press, 61–74.
-5. Manah, Z. (2026). *HELIOS v4.9.0 public repository release.* GitHub, <https://github.com/Zar-Manah/HELIOS-Space-Weather>.
-6. Breiman, L. (2001). Random forests. *Machine Learning*, 45, 5–32. DOI [10.1023/A:1010933404324](https://doi.org/10.1023/A:1010933404324).
-7. Geurts, P., Ernst, D., & Wehenkel, L. (2006). Extremely randomized trees. *Machine Learning*, 63, 3–42. DOI [10.1007/s10994-006-6226-1](https://doi.org/10.1007/s10994-006-6226-1).
-8. Ke, G. et al. (2017). LightGBM: A highly efficient gradient boosting decision tree. *Advances in Neural Information Processing Systems*, 30.
-9. Pedregosa, F. et al. (2011). Scikit-learn: Machine learning in Python. *Journal of Machine Learning Research*, 12, 2825–2830.
-10. Harris, C. R. et al. (2020). Array programming with NumPy. *Nature*, 585, 357–362. DOI [10.1038/s41586-020-2649-2](https://doi.org/10.1038/s41586-020-2649-2).
+4. Möstl, C., Weiss, A. J., Bailey, R. L., Reiss, M. A., Amerstorfer, T., Hinterreiter, J., Bauer, M., McIntosh, S. W., Lugaz, N., & Stansby, D. (2020). Prediction of the In Situ Coronal Mass Ejection Rate for Solar Cycle 25: Implications for Parker Solar Probe In Situ Observations. *The Astrophysical Journal*, 903(2), 92. DOI [10.3847/1538-4357/abb9a1](https://doi.org/10.3847/1538-4357/abb9a1) (ICMECAT dataset DOI [10.6084/m9.figshare.6356420](https://doi.org/10.6084/m9.figshare.6356420)).
+5. Rüdisser, H. T., Nguyen, G., Le Louëdec, J., Davies, E. E., & Möstl, C. (2026). ARCANE – Early Detection of Interplanetary Coronal Mass Ejections. *Space Weather*, 24(2), e2025SW004537. DOI [10.1029/2025SW004537](https://doi.org/10.1029/2025SW004537).
+6. Platt, J. C. (1999). Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods. In *Advances in Large Margin Classifiers*, MIT Press, 61–74.
+7. Paszke, A. et al. (2019). PyTorch: An imperative style, high-performance deep learning library. *Advances in Neural Information Processing Systems*, 32. DOI [10.48550/arXiv.1912.01703](https://doi.org/10.48550/arXiv.1912.01703).
+8. Breiman, L. (2001). Random forests. *Machine Learning*, 45, 5–32. DOI [10.1023/A:1010933404324](https://doi.org/10.1023/A:1010933404324).
+9. Geurts, P., Ernst, D., & Wehenkel, L. (2006). Extremely randomized trees. *Machine Learning*, 63, 3–42. DOI [10.1007/s10994-006-6226-1](https://doi.org/10.1007/s10994-006-6226-1).
+10. Ke, G. et al. (2017). LightGBM: A highly efficient gradient boosting decision tree. *Advances in Neural Information Processing Systems*, 30.
+11. Pedregosa, F. et al. (2011). Scikit-learn: Machine learning in Python. *Journal of Machine Learning Research*, 12, 2825–2830.
+12. Harris, C. R. et al. (2020). Array programming with NumPy. *Nature*, 585, 357–362. DOI [10.1038/s41586-020-2649-2](https://doi.org/10.1038/s41586-020-2649-2).
+13. Manah, Z. (2026). *HELIOS v4.9.0 public repository release.* GitHub. <https://github.com/Zar-Manah/HELIOS-Space-Weather/tree/v4.9.0>.
 
 ---
 
-*Figures: Figure 1 `figures/fig1_protocol_timeline.png` (frozen blocks and causal prefix); Figure 2 `figures/fig2_platt.png` (Stage-1 Platt maps and causal prior shift); Figure 3 `figures/fig3_horizon_specs.png` (horizon sweep and top specs); Figure 4 `figures/fig4_oof_holdout.png` (per-year OOF and holdout F1 / false alarms). All figures are generated deterministically by `paper/v4_9/make_figures.py` at 300 DPI from the shipped JSONs.*
+![Figure 1: Frozen temporal protocol and causal Stage-2 decision prefix](figures/fig1_protocol_timeline.png)
+![Figure 2: Stage-1 Platt maps and causal prior intercept shift](figures/fig2_platt.png)
+![Figure 3: OOF horizon sweep and v13.1 Stage-2 specification comparison](figures/fig3_horizon_specs.png)
+![Figure 4: Per-year OOF and single-shot holdout event F1, Wilson 95% CIs, and false-alarm rate](figures/fig4_oof_holdout.png)
+
+*All four figures are rendered deterministically at 300 DPI directly from the locked v13/v13.1 JSON outputs and deployed payload (`platt_live`).*
