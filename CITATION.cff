@@ -11,8 +11,9 @@ abstract: >-
   leaving the v4.8 zero-server browser cockpit unchanged. Five causal Stage-1
   architectures feed phase-aligned probability streams, Platt calibration with
   a causal prior intercept shift, hysteresis decoding, and 51 pre-registered
-  Stage-2 meta-classifier specifications over 198 causal features from 25
-  native physics channels. Extending the Stage-2 decision horizon from 3 h to
+  Stage-2 meta-classifier specifications over 198 causal features combining
+  the five Stage-1 probability heads, 25 native physics channels, and pre-run
+  context descriptors. Extending the Stage-2 decision horizon from 3 h to
   12 h raises out-of-fold event F1 on 2006-2016 (4,018 days, 249 events) from
   0.4491 to 0.6301 with an extratrees meta-classifier (precision 0.7302,
   recall 0.5542, 138/189 hits/predictions, 0.01244 false alarms/day against a
@@ -33,15 +34,18 @@ authors:
     alias: "Zar-Manah"
     orcid: "https://orcid.org/0009-0007-8443-8999"
     affiliation: "Independent Researcher, Madrid, Spain"
-version: "4.9.1"
-doi: "10.5281/zenodo.25629137"
+version: "4.9.2"
+doi: "10.5281/zenodo.25630246"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.24215019"
     description: "Zenodo Concept DOI representing all versions of HELIOS"
   - type: doi
+    value: "10.5281/zenodo.25630246"
+    description: "Zenodo Version 4.9.2 DOI"
+  - type: doi
     value: "10.5281/zenodo.25629137"
-    description: "Zenodo Version 4.9.1 DOI"
+    description: "Prior Zenodo Version 4.9.1 DOI"
   - type: doi
     value: "10.5281/zenodo.25583461"
     description: "Prior Zenodo Version 4.9.0 DOI (frozen code snapshot)"

@@ -1,9 +1,8 @@
-# HELIOS v4.9.1 — Layer-1 Live Meta v13.1 Verification Summary
+# HELIOS v4.9.2 — Layer-1 Live Meta v13.1 Verification Summary
 
-*(Editorial & scientific revision of the v4.9.0 summary, DOI `10.5281/zenodo.25583461`, published as Zenodo v4.9.1, DOI `10.5281/zenodo.25629137`. No model, lock, or evaluation metric was changed.)*
+*(Editorial & scientific revision of the v4.9.0 summary, DOI `10.5281/zenodo.25583461`, published as Zenodo v4.9.2, DOI `10.5281/zenodo.25630246`, prior v4.9.1 `10.5281/zenodo.25629137`. No model, lock, or evaluation metric was changed.)*
 
-All figures below come from the frozen pre-2020 protocol (`docs/PROTOCOL_V13_PREREG.md`
-and its v13.1 addendum). The 2020–2026 block is not read, scored or referenced
+All figures below come from the frozen pre-2020 protocol (`docs/PROTOCOL_V13_PREREG.md`, SHA-256 `b59cbfaa…`, original Spanish document covering v13 3 h only; the v13.1 12 h addendum sits in the non-authoritative English companion `docs/PROTOCOL_V13_PREREG_EN.md`, which is not hashed inside `v13_1_protocol_lock.json` — v13.1 is bound by code/lock hashes `fd43e8c5…` / `61bbeeb3…`). The 2020–2026 block is not read, scored or referenced
 by any v13/v13.1 decision. The 2017–2019 holdout was read exactly once by
 `v13_1_pipeline.eval_holdout` on 2026-12-21T16:41:12Z.
 
@@ -85,7 +84,63 @@ All six single models:
 | `rf` | 0.6122 | 0.7031 | 0.5422 | 192 | 135 | 0.01394 | +0.92 | yes |
 | `lgbm` | 0.5917 | 0.6898 | 0.5181 | 187 | 129 | 0.01444 | +1.00 | yes |
 
-*(†Exact tie across all reported metrics. Predictions across all 51 specs span `186–201`; 14 of 51 specs fail the aggregate `0.015/day` budget: `logreg` at `0.01618/day`, 12 blends involving `logreg`, and `blend:hgb+lgbm@0.35` at `0.01593/day`, `F1 = 0.6198`. `Budget` reflects realised aggregate 2006–2016 `FA/day ≤ 0.015`, not pre-`Y` selection.)*
+*(†Exact tie across all reported metrics. Predictions across all 51 specs span `186–201`; 14 of 51 specs fail the aggregate overlap-free `0.015/day` budget: `logreg` at `0.01618/day`, 12 blends involving `logreg`, and `blend:hgb+lgbm@0.35` at `0.01593/day`, `F1 = 0.6198`. Under standard `(Pred − TP) / 4,018`, two additional specs flip above `0.015/day` (‡): `blend:hgb+lgbm@0.5` (`0.01493 → 0.01518`) and `blend:logreg+rf@0.35` (`0.01468 → 0.01518`); winner `extratrees` stays below (`51/4,018 = 0.01269`). `Budget` reflects realised aggregate 2006–2016 overlap-free `FA/day ≤ 0.015`, not pre-`Y` selection.)*
+
+Complete ranking of all 51 v13.1 specifications (sorted by `meets_budget`, `F1`, `-FA/day`; also shows standard `(Pred − TP) / 4,018` rate — rows flipping above `0.015/day` marked `‡`):
+
+| Rank | Spec | F1 | Precision | Recall | Pred | TP | Overlap-free FA/day | `(Pred−TP)/4,018` | Budget |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---|
+| 1 | `extratrees` | 0.6301 | 0.7302 | 0.5542 | 189 | 138 | 0.01244 | 0.01269 | yes |
+| 2 | `blend:extratrees+hgb@0.35` | 0.6275 | 0.7165 | 0.5582 | 194 | 139 | 0.01344 | 0.01369 | yes |
+| 3 | `blend:extratrees+hgb3@0.65` | 0.6264 | 0.7071 | 0.5622 | 198 | 140 | 0.01419 | 0.01444 | yes |
+| 4 | `blend:lgbm+rf@0.5`† | 0.6261 | 0.7128 | 0.5582 | 195 | 139 | 0.01369 | 0.01394 | yes |
+| 5 | `blend:extratrees+hgb@0.5`† | 0.6261 | 0.7128 | 0.5582 | 195 | 139 | 0.01369 | 0.01394 | yes |
+| 6 | `blend:lgbm+rf@0.35` | 0.6247 | 0.7092 | 0.5582 | 196 | 139 | 0.01394 | 0.01419 | yes |
+| 7 | `blend:extratrees+rf@0.65` | 0.6244 | 0.7150 | 0.5542 | 193 | 138 | 0.01344 | 0.01369 | yes |
+| 8 | `blend:extratrees+hgb3@0.5` | 0.6233 | 0.7056 | 0.5582 | 197 | 139 | 0.01419 | 0.01444 | yes |
+| 9 | `blend:hgb+lgbm@0.5` | 0.6222 | 0.6965 | 0.5622 | 201 | 140 | 0.01493 | 0.01518‡ | yes |
+| 10 | `blend:hgb+hgb3@0.5` | 0.6219 | 0.7020 | 0.5582 | 198 | 139 | 0.01419 | 0.01468 | yes |
+| 11 | `blend:lgbm+rf@0.65` | 0.6205 | 0.6985 | 0.5582 | 199 | 139 | 0.01468 | 0.01493 | yes |
+| 12 | `blend:extratrees+lgbm@0.35` | 0.6205 | 0.6985 | 0.5582 | 199 | 139 | 0.01468 | 0.01493 | yes |
+| 13 | `blend:extratrees+rf@0.35` | 0.6199 | 0.7098 | 0.5502 | 193 | 137 | 0.01369 | 0.01394 | yes |
+| 14 | `blend:extratrees+lgbm@0.5` | 0.6182 | 0.7120 | 0.5462 | 191 | 136 | 0.01344 | 0.01369 | yes |
+| 15 | `blend:hgb+hgb3@0.35` | 0.6174 | 0.6970 | 0.5542 | 198 | 138 | 0.01444 | 0.01493 | yes |
+| 16 | `blend:lgbm+logreg@0.65` | 0.6174 | 0.6970 | 0.5542 | 198 | 138 | 0.01468 | 0.01493 | yes |
+| 17 | `blend:extratrees+hgb3@0.35` | 0.6171 | 0.7026 | 0.5502 | 195 | 137 | 0.01419 | 0.01444 | yes |
+| 18 | `blend:hgb+lgbm@0.65` | 0.6168 | 0.7083 | 0.5462 | 192 | 136 | 0.01369 | 0.01394 | yes |
+| 19 | `blend:hgb+rf@0.65` | 0.6164 | 0.7143 | 0.5422 | 189 | 135 | 0.01319 | 0.01344 | yes |
+| 20 | `blend:hgb3+lgbm@0.5` | 0.6154 | 0.7047 | 0.5462 | 193 | 136 | 0.01394 | 0.01419 | yes |
+| 21 | `blend:extratrees+hgb@0.65` | 0.6150 | 0.7105 | 0.5422 | 190 | 135 | 0.01344 | 0.01369 | yes |
+| 22 | `hgb3` | 0.6143 | 0.6954 | 0.5502 | 197 | 137 | 0.01468 | 0.01493 | yes |
+| 23 | `blend:extratrees+rf@0.5` | 0.6140 | 0.7010 | 0.5462 | 194 | 136 | 0.01419 | 0.01444 | yes |
+| 24 | `rf` | 0.6122 | 0.7031 | 0.5422 | 192 | 135 | 0.01394 | 0.01419 | yes |
+| 25 | `blend:hgb+rf@0.35` | 0.6105 | 0.7053 | 0.5382 | 190 | 134 | 0.01369 | 0.01394 | yes |
+| 26 | `blend:hgb3+lgbm@0.35` | 0.6087 | 0.7074 | 0.5341 | 188 | 133 | 0.01344 | 0.01369 | yes |
+| 27 | `blend:hgb+hgb3@0.65` | 0.6081 | 0.6923 | 0.5422 | 195 | 135 | 0.01468 | 0.01493 | yes |
+| 28 | `blend:hgb3+rf@0.5` | 0.6045 | 0.6963 | 0.5341 | 191 | 133 | 0.01419 | 0.01444 | yes |
+| 29 | `hgb` | 0.6032 | 0.6927 | 0.5341 | 192 | 133 | 0.01444 | 0.01468 | yes |
+| 30 | `blend:hgb3+rf@0.65` | 0.6032 | 0.6927 | 0.5341 | 192 | 133 | 0.01444 | 0.01468 | yes |
+| 31 | `blend:hgb3+lgbm@0.65` | 0.6018 | 0.6891 | 0.5341 | 193 | 133 | 0.01468 | 0.01493 | yes |
+| 32 | `blend:hgb+rf@0.5` | 0.6014 | 0.6947 | 0.5301 | 190 | 132 | 0.01419 | 0.01444 | yes |
+| 33 | `blend:extratrees+lgbm@0.65` | 0.6000 | 0.6911 | 0.5301 | 191 | 132 | 0.01444 | 0.01468 | yes |
+| 34 | `blend:hgb3+rf@0.35` | 0.5945 | 0.6973 | 0.5181 | 185 | 129 | 0.01369 | 0.01394 | yes |
+| 35 | `lgbm` | 0.5917 | 0.6898 | 0.5181 | 187 | 129 | 0.01444 | 0.01444 | yes |
+| 36 | `blend:logreg+rf@0.35` | 0.5747 | 0.6720 | 0.5020 | 186 | 125 | 0.01468 | 0.01518‡ | yes |
+| 37 | `blend:hgb+logreg@0.35` | 0.5708 | 0.6758 | 0.4940 | 182 | 123 | 0.01419 | 0.01468 | yes |
+| 38 | `blend:hgb+lgbm@0.35` | 0.6198 | 0.6845 | 0.5663 | 206 | 141 | 0.01593 | 0.01618 | **no** |
+| 39 | `blend:hgb+logreg@0.65` | 0.6157 | 0.6746 | 0.5663 | 209 | 141 | 0.01643 | 0.01692 | **no** |
+| 40 | `blend:hgb3+logreg@0.65` | 0.6058 | 0.6800 | 0.5462 | 200 | 136 | 0.01568 | 0.01593 | **no** |
+| 41 | `blend:extratrees+logreg@0.65` | 0.5969 | 0.6700 | 0.5382 | 200 | 134 | 0.01593 | 0.01643 | **no** |
+| 42 | `blend:hgb3+logreg@0.5` | 0.5964 | 0.6751 | 0.5341 | 197 | 133 | 0.01543 | 0.01593 | **no** |
+| 43 | `blend:hgb+logreg@0.5` | 0.5960 | 0.6618 | 0.5422 | 204 | 135 | 0.01667 | 0.01717 | **no** |
+| 44 | `blend:lgbm+logreg@0.5` | 0.5811 | 0.6615 | 0.5181 | 195 | 129 | 0.01593 | 0.01643 | **no** |
+| 45 | `blend:extratrees+logreg@0.5` | 0.5740 | 0.6497 | 0.5141 | 197 | 128 | 0.01667 | 0.01717 | **no** |
+| 46 | `blend:hgb3+logreg@0.35` | 0.5714 | 0.6432 | 0.5141 | 199 | 128 | 0.01717 | 0.01767 | **no** |
+| 47 | `blend:logreg+rf@0.5` | 0.5593 | 0.6313 | 0.5020 | 198 | 125 | 0.01767 | 0.01817 | **no** |
+| 48 | `blend:extratrees+logreg@0.35` | 0.5589 | 0.6576 | 0.4859 | 184 | 121 | 0.01518 | 0.01568 | **no** |
+| 49 | `blend:lgbm+logreg@0.35` | 0.5553 | 0.6340 | 0.4940 | 194 | 123 | 0.01717 | 0.01767 | **no** |
+| 50 | `blend:logreg+rf@0.65` | 0.5536 | 0.6231 | 0.4980 | 199 | 124 | 0.01817 | 0.01867 | **no** |
+| 51 | `logreg` | 0.5471 | 0.6398 | 0.4779 | 186 | 119 | 0.01618 | 0.01667 | **no** |
 
 v13 (3 h) top specs for reference: `blend:extratrees+lgbm@0.65` F1 0.4491
 (P 0.6418, R 0.3454, 86/134, FA 0.01170/day); `blend:extratrees+hgb@0.65`
@@ -109,7 +164,7 @@ v13 (3 h) top specs for reference: `blend:extratrees+lgbm@0.65` F1 0.4491
 | 2016 | 0.45 | 10 | 17 | 8 | 0.8000 | 0.4706 | 0.5926 | +0.38 | 0.00546 | 0.6335 | 0.01232 | yes |
 | **Aggregate** | — | **189** | **249\*** | **138** | **0.7302** | **0.5542** | **0.6301** | **+0.96** | **0.01244§** | — | — | **yes** |
 
-\*Sum of per-year `True` counts is `251` (not `249`) because two events cross January 1 UTC: `2005-12-31T04:00Z → 2006-01-01T17:00Z` (in 2006's overlap slice, absent from start-bounded `tr_agg`) and `2015-12-31T00:19Z → 2016-01-02T11:00Z` (counted in both 2015 and 2016).
+\*Sum of per-year `True` counts is `251` (not `249`) because two events cross January 1 UTC: `event_id=339` (`RC`, `2005-12-31T04:00Z → 2006-01-01T17:00Z`, in 2006's overlap slice, absent from start-bounded `tr_agg`) and `event_id=578` (`ICMECAT+RC`, `2015-12-31T00:19Z → 2016-01-02T11:00Z`, counted in both 2015 and 2016; start-bounded counts: 2006=14, 2016=16, sum=249).
 §Aggregate `FA/day = 50 / 4,018 = 0.01244` (not `51 / 4,018 = 0.01269`) because one early-2006 prediction overlaps the `2005-12-31` carryover event in `T_ovlp` (250 events).
 
 The per-year `Pre-Y` columns are the nested calibration/evaluation on years
@@ -121,8 +176,7 @@ Aggregate OOF Wilson 95% CIs: Precision `[0.6628, 0.7884]` (`138/189`), Recall `
 
 1,095 days; 117 Stage-1 candidate runs; 32 predicted, 32 catalogue events,
 19 TP, 13 FP; overall P = R = F1 = 0.5938 (Wilson 95% CI on P and R:
-`[0.4226, 0.7448]`); FA = 0.011872/day (within 0.015 budget); median run-start
-offset +1.25 h.
+`[0.4226, 0.7448]`); FA = 0.011872/day (within 0.015 budget); median run-start offset +1.25 h. *(Provenance note: immutable `results/v13_1_holdout_eval.json` records only the parent v13 hashes `ac6b22e3…` / `23c81740…`; v13.1 hashes `fd43e8c5…` / `61bbeeb3…` live in `results/v13_1_protocol_lock.json` and `layer1_live_meta_v13_1.joblib`.)*
 
 | Year | Pred | True | TP | FP | Precision | Recall | F1 | Start offset (h) | FA/day |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
