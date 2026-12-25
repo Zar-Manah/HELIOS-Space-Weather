@@ -14,35 +14,43 @@ abstract: >-
   Stage-2 meta-classifier specifications over 198 causal features combining
   the five Stage-1 probability heads, 25 native physics channels, and pre-run
   context descriptors. Extending the Stage-2 decision horizon from 3 h to
-  12 h raises out-of-fold event F1 on 2006-2016 (4,018 days, 249 events) from
-  0.4491 to 0.6301 with an extratrees meta-classifier (precision 0.7302,
-  recall 0.5542, 138/189 hits/predictions, 0.01244 false alarms/day against a
-  0.015/day budget). A single-shot read of the untouched 2017-2019 holdout
-  (1,095 days, 32 events) yields precision = recall = F1 = 0.5938 (19/32) with
-  0.01187 false alarms/day (95% Wilson CI on P and R: [0.4226, 0.7448]). The
-  7.79 MB deployed payload enforces the 12 h contract (pending before 12 h of
-  observed run); all shipped hashes, strict JSON results, causality probe and
-  synthetic live contract are reproducible from the public package. The
-  2020-2026 block is not read by v13/v13.1. Version 4.9.1 revises the
-  manuscript, figures, summary tables, README, CITATION.cff, and SHA256SUMS.txt
-  for scientific and numerical consistency (citing ICMECAT, ARCANE, and PyTorch,
-  adding deployed platt_live maps, Wilson CIs, and cross-year event accounting)
-  while preserving the frozen v4.9.0 code snapshot and results byte-identical.
+  12 h raises per-horizon winning out-of-fold event F1 on 2006-2016 (4,018
+  days, 249 events) from 0.4491 (3 h, blend:extratrees+lgbm@0.65) to 0.6301
+  (12 h, extratrees; precision 0.7302, recall 0.5542, 138/189
+  hits/predictions, 0.01244 false alarms/day against a 0.015/day budget).
+  Holding the estimator fixed, extratrees alone rises from 0.4297 (3 h) to
+  0.5133 (6 h) to 0.6301 (12 h). A single-shot read of the untouched 2017-2019
+  holdout (1,095 days, 32 events) yields precision = recall = F1 = 0.5938
+  (19/32) with 0.01187 false alarms/day (95% Wilson CI on P and R: [0.4226,
+  0.7448]). The 7.79 MB deployed payload enforces the 12 h contract (pending
+  before 12 h of observed run); all shipped hashes, strict JSON results,
+  causality probe and synthetic live contract are reproducible from the
+  public package. The 2020-2026 block is not read by v13/v13.1. Version 4.9.3
+  is the consistent scientific and editorial release: it corrects the
+  Richardson & Cane (2010) reference (Solar Physics 264, 189-237, DOI
+  10.1007/s11207-010-9568-6), states the 51-spec prediction range (182-209)
+  versus the 15 displayed rows (186-201), and ships make_figures.py to
+  regenerate the four 300-DPI figures from the archived evaluation JSONs,
+  protocol locks, and deployed payload; all frozen v4.9.0 code, locks, and
+  evaluation results remain byte-identical.
 authors:
   - family-names: "Manah"
     given-names: "Zar"
     alias: "Zar-Manah"
     orcid: "https://orcid.org/0009-0007-8443-8999"
     affiliation: "Independent Researcher, Madrid, Spain"
-version: "4.9.2"
-doi: "10.5281/zenodo.25630246"
+version: "4.9.3"
+doi: "10.5281/zenodo.25631469"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.24215019"
     description: "Zenodo Concept DOI representing all versions of HELIOS"
   - type: doi
+    value: "10.5281/zenodo.25631469"
+    description: "Zenodo Version 4.9.3 DOI"
+  - type: doi
     value: "10.5281/zenodo.25630246"
-    description: "Zenodo Version 4.9.2 DOI"
+    description: "Prior Zenodo Version 4.9.2 DOI"
   - type: doi
     value: "10.5281/zenodo.25629137"
     description: "Prior Zenodo Version 4.9.1 DOI"

@@ -1,10 +1,11 @@
-# ☀️ HELIOS v4.9.2 — Layer-1 Live Meta v13.1 & Zero-Server Space Weather Cockpit
+# ☀️ HELIOS v4.9.3 — Layer-1 Live Meta v13.1 & Zero-Server Space Weather Cockpit
 
-> **HELIOS v4.9.2 completes the editorial and scientific audit of the technical manuscript, 300-DPI figures, `RESULTS_TABLE.md`, `README.md`, `CITATION.cff`, and `SHA256SUMS.txt` while keeping all frozen v4.9.0 models, protocol locks, evaluation JSONs, and the v4.8 zero-server browser cockpit byte-identical.**
+> **HELIOS v4.9.3 is the consistent scientific and editorial release of the technical manuscript, 300-DPI figures, `RESULTS_TABLE.md`, `README.md`, `CITATION.cff`, and `SHA256SUMS.txt`, while keeping all frozen v4.9.0 models, protocol locks, evaluation JSONs, and the v4.8 zero-server browser cockpit byte-identical. This release corrects the Richardson & Cane (2010) reference, states prediction ranges for all 51 specs versus the 15 displayed rows, distinguishes per-horizon winning F1 from fixed-estimator `extratrees` F1, and ships a deterministic `make_figures.py` that regenerates the four shipped 300-DPI figures from the archived data.**
 
-[![Version](https://img.shields.io/badge/Version-4.9.2-blue.svg)](https://github.com/Zar-Manah/HELIOS-Space-Weather/releases/tag/v4.9.2)
+[![Version](https://img.shields.io/badge/Version-4.9.3-blue.svg)](https://github.com/Zar-Manah/HELIOS-Space-Weather/releases/tag/v4.9.3)
 [![Concept DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24215019.svg)](https://doi.org/10.5281/zenodo.24215019)
-[![Version 4.9.2 DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25630246-0284c7.svg)](https://doi.org/10.5281/zenodo.25630246)
+[![Version 4.9.3 DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25631469-0284c7.svg)](https://doi.org/10.5281/zenodo.25631469)
+[![Prior v4.9.2 DOI](https://img.shields.io/badge/Prior%20v4.9.2-10.5281%2Fzenodo.25630246-64748b.svg)](https://doi.org/10.5281/zenodo.25630246)
 [![Prior v4.9.1 DOI](https://img.shields.io/badge/Prior%20v4.9.1-10.5281%2Fzenodo.25629137-64748b.svg)](https://doi.org/10.5281/zenodo.25629137)
 [![Prior v4.9.0 DOI](https://img.shields.io/badge/Prior%20v4.9.0-10.5281%2Fzenodo.25583461-64748b.svg)](https://doi.org/10.5281/zenodo.25583461)
 [![License: MIT / CC BY 4.0](https://img.shields.io/badge/License-MIT%20%2F%20CC%20BY%204.0-yellow.svg)](LICENSE)
@@ -16,7 +17,7 @@
 
 HELIOS v4.9 ships the frozen Layer-1 live meta pipeline on a uniform 5-minute OMNI solar-wind grid (1995–2026, `3,321,793` rows, `72` native columns) with a clean catalogue of `831` ICME events. The protocol admits five causal Stage-1 architectures (`unet`, `resconformer`, `gatedssm`, `gatedtcn`, `convnextlstm`; `cnnlstm` is prohibited), phase-aligned Stage-1 probability streams, Platt calibration with a causal prior intercept shift, hysteresis decoding, and `51` pre-registered Stage-2 meta-classifier specifications over `198` causal features combining the five Stage-1 probability heads, `25` native physics channels, and pre-run/shock context descriptors.
 
-Extending the Stage-2 decision prefix from `3 h` (`36` rows, v13) to `12 h` (`144` rows, v13.1) raises out-of-fold (OOF) event F1 on 2006–2016 from `0.4491` to **`0.6301`** with the single `extratrees` meta-classifier. A single-shot read of the untouched 2017–2019 holdout (threshold `0.4`) yields **precision = recall = F1 = `0.5938`** (`19/32`). No v13/v13.1 decision reads the 2020–2026 block.
+Extending the Stage-2 decision prefix from `3 h` (`36` rows, v13) to `12 h` (`144` rows, v13.1) raises per-horizon winning out-of-fold (OOF) event F1 on 2006–2016 from `0.4491` (`3 h`, `blend:extratrees+lgbm@0.65`) to **`0.6301`** (`12 h`, `extratrees`). Holding the estimator fixed, `extratrees` alone rises from `0.4297` (`3 h`) to `0.5133` (`6 h`) to `0.6301` (`12 h`). A single-shot read of the untouched 2017–2019 holdout (threshold `0.4`) yields **precision = recall = F1 = `0.5938`** (`19/32`). No v13/v13.1 decision reads the 2020–2026 block.
 
 | Layer-1 live meta result | OOF 2006–2016 (`extratrees`, 12 h) | Single-shot holdout 2017–2019 |
 |---|---:|---:|
@@ -42,7 +43,7 @@ Native OOF horizon sweep (source: [`results/v13_oof_horizons_diag.json`](results
 |---|---|---|
 | Authoritative frozen protocol | [`docs/PROTOCOL_V13_PREREG.md`](docs/PROTOCOL_V13_PREREG.md) | Spanish pre-registration, byte-identical and hash-locked (`b59cbfaa…`) |
 | English protocol companion | [`docs/PROTOCOL_V13_PREREG_EN.md`](docs/PROTOCOL_V13_PREREG_EN.md) | English translation + v13.1 addendum (non-authoritative; lock remains SHA-256 of the Spanish document) |
-| Protocol locks | [`results/v13_protocol_lock.json`](results/v13_protocol_lock.json), [`results/v13_1_protocol_lock.json`](results/v13_1_protocol_lock.json) | 16 v13 + 3 v13.1 hashed code files, inputs, blocks, payload |
+| Protocol locks | [`results/v13_protocol_lock.json`](results/v13_protocol_lock.json), [`results/v13_1_protocol_lock.json`](results/v13_1_protocol_lock.json) | 16 v13 + 3 v13.1 hashed code files and input/block hashes (lock JSONs); payload SHA-256 in [`SHA256SUMS.txt`](SHA256SUMS.txt) |
 | Evaluation outputs | [`results/v13_oof_eval.json`](results/v13_oof_eval.json), [`results/v13_1_oof_eval.json`](results/v13_1_oof_eval.json), [`results/v13_1_holdout_eval.json`](results/v13_1_holdout_eval.json), [`results/v13_oof_horizons_diag.json`](results/v13_oof_horizons_diag.json) | Strict JSON, no `NaN`/`Infinity` |
 | Clean event catalogue | [`data/processed/icme_events_v13_clean.parquet`](data/processed/icme_events_v13_clean.parquet) | `831` events, no duplicates, all `eval_ok` |
 | Deployed v13.1 payload | [`checkpoints/v13/layer1_live_meta_v13_1.joblib`](checkpoints/v13/layer1_live_meta_v13_1.joblib) | `7,786,170` bytes; `seq_tau_h = 12.0`; `198` features; `extratrees`; threshold `0.4` |
@@ -72,8 +73,10 @@ python3 verify_v13_1.py --pytest
 # 2. Individual test suite (46 passed, 1 skipped without the heavy rebuildable artefacts)
 python3 -m pytest tests -q
 
-# Note: paper/v4_9/make_figures.py is the historical v4.9.0 figure script;
-# the upgraded v4.9.1/v4.9.2 figures sit in paper/v4_9/figures/.
+# 3. Regenerate the four 300-DPI figures from the shipped evaluation JSONs,
+#    protocol locks, and deployed payload (writes to paper/v4_9/figures/;
+#    in a flat extracted Zenodo package run: python3 make_figures.py)
+python3 paper/v4_9/make_figures.py
 ```
 
 Key hashes (full list in [`SHA256SUMS.txt`](SHA256SUMS.txt) and the locks):
@@ -145,12 +148,12 @@ Every model trains strictly prior to **`2020-01-01 00:00:00 UTC`** and is evalua
 
 ## 📄 Academic Preprints, Tables & Figures
 
-The v4.9.2 revised technical study, complete 51-spec ranking table and upgraded 300 DPI figures live in [`paper/v4_9/`](paper/v4_9/) (matching Zenodo v4.9.2, DOI [`10.5281/zenodo.25630246`](https://doi.org/10.5281/zenodo.25630246); the frozen v4.9.0 code snapshot stays tagged at [`v4.9.0`](https://github.com/Zar-Manah/HELIOS-Space-Weather/tree/v4.9.0)):
+The v4.9.3 consistent technical study, complete 51-spec ranking table and 300 DPI figures live in [`paper/v4_9/`](paper/v4_9/) (matching Zenodo v4.9.3, DOI [`10.5281/zenodo.25631469`](https://doi.org/10.5281/zenodo.25631469); the frozen v4.9.0 code snapshot stays tagged at [`v4.9.0`](https://github.com/Zar-Manah/HELIOS-Space-Weather/tree/v4.9.0) and archived under prior v4.9.2 DOI [`10.5281/zenodo.25630246`](https://doi.org/10.5281/zenodo.25630246)):
 - **Preprint PDF**: [`paper/v4_9/manuscript_v4_9.pdf`](paper/v4_9/manuscript_v4_9.pdf)
 - **Markdown & HTML Source**: [`paper/v4_9/manuscript_v4_9.md`](paper/v4_9/manuscript_v4_9.md), [`paper/v4_9/manuscript_v4_9.html`](paper/v4_9/manuscript_v4_9.html)
 - **Summary & Full 51-Spec Tables**: [`paper/v4_9/RESULTS_TABLE.md`](paper/v4_9/RESULTS_TABLE.md)
 - **Figures (300 DPI)**: [`fig1_protocol_timeline.png`](paper/v4_9/figures/fig1_protocol_timeline.png), [`fig2_platt.png`](paper/v4_9/figures/fig2_platt.png), [`fig3_horizon_specs.png`](paper/v4_9/figures/fig3_horizon_specs.png), [`fig4_oof_holdout.png`](paper/v4_9/figures/fig4_oof_holdout.png)
-- **Historical v4.9.0 figure script**: [`paper/v4_9/make_figures.py`](paper/v4_9/make_figures.py) (kept unchanged from `v4.9.0`)
+- **Figure regeneration script**: [`paper/v4_9/make_figures.py`](paper/v4_9/make_figures.py) (reproduces the four current 300-DPI figures deterministically from the shipped evaluation JSONs, protocol locks, and deployed payload; a top-level copy is included in the Zenodo archive)
 
 The unchanged v4.8 cockpit study remains archived in [`paper/v4_8/`](paper/v4_8/):
 - **Preprint PDF**: [`paper/v4_8/manuscript_v4.pdf`](paper/v4_8/manuscript_v4.pdf)
@@ -196,6 +199,6 @@ Raw OMNI 5-minute `.asc` archives (`2.6 GB` total under `v4_local/data/`) are ex
 - **Data & Method Sources**: NASA SOHO/LASCO CDAW CME Catalog, Richardson & Cane (2010) ICME Table, HELIO4CAST ICMECAT (Möstl et al., 2020; DOI `10.3847/1538-4357/abb9a1`), ARCANE overlap convention (Rüdisser et al., 2026; DOI `10.1029/2025SW004537`), PyTorch (Paszke et al., 2019), NASA OMNIWeb (SPDF; King & Papitashvili, 2005), Kyoto WDC for Geomagnetism, NOAA SWPC RTSW/DONKI feeds, NASA SDO/HMI & JSOC SHARP.
 - **Code & Browser Bundle**: MIT License ([`LICENSE`](LICENSE)).
 - **Manuscripts, Figures & Datasets**: Creative Commons Attribution 4.0 International ([`LICENSE-DATA.md`](LICENSE-DATA.md)).
-- **Citation**: Concept DOI [`10.5281/zenodo.24215019`](https://doi.org/10.5281/zenodo.24215019) · Version 4.9.2 DOI [`10.5281/zenodo.25630246`](https://doi.org/10.5281/zenodo.25630246) · Prior v4.9.1 (`10.5281/zenodo.25629137`) & v4.9.0 DOI [`10.5281/zenodo.25583461`](https://doi.org/10.5281/zenodo.25583461) · Previous v4.8.0 DOI [`10.5281/zenodo.24641650`](https://doi.org/10.5281/zenodo.24641650) · ORCID [`0009-0007-8443-8999`](https://orcid.org/0009-0007-8443-8999).
+- **Citation**: Concept DOI [`10.5281/zenodo.24215019`](https://doi.org/10.5281/zenodo.24215019) · Version 4.9.3 DOI [`10.5281/zenodo.25631469`](https://doi.org/10.5281/zenodo.25631469) · Prior v4.9.2 (`10.5281/zenodo.25630246`), v4.9.1 (`10.5281/zenodo.25629137`) & v4.9.0 DOI [`10.5281/zenodo.25583461`](https://doi.org/10.5281/zenodo.25583461) · Previous v4.8.0 DOI [`10.5281/zenodo.24641650`](https://doi.org/10.5281/zenodo.24641650) · ORCID [`0009-0007-8443-8999`](https://orcid.org/0009-0007-8443-8999).
 
 Crafted with passion in Spain.

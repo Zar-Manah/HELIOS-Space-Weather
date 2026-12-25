@@ -1,6 +1,6 @@
-# HELIOS v4.9.2 — Layer-1 Live Meta v13.1 Verification Summary
+# HELIOS v4.9.3 — Layer-1 Live Meta v13.1 Verification Summary
 
-*(Editorial & scientific revision of the v4.9.0 summary, DOI `10.5281/zenodo.25583461`, published as Zenodo v4.9.2, DOI `10.5281/zenodo.25630246`, prior v4.9.1 `10.5281/zenodo.25629137`. No model, lock, or evaluation metric was changed.)*
+*(Consistent scientific & editorial release of the v4.9.0 summary, DOI `10.5281/zenodo.25583461`, archived as Zenodo v4.9.3, DOI `10.5281/zenodo.25631469`; prior v4.9.2 `10.5281/zenodo.25630246`, v4.9.1 `10.5281/zenodo.25629137`, v4.9.0 `10.5281/zenodo.25583461`. No model, lock, or evaluation metric was changed.)*
 
 All figures below come from the frozen pre-2020 protocol (`docs/PROTOCOL_V13_PREREG.md`, SHA-256 `b59cbfaa…`, original Spanish document covering v13 3 h only; the v13.1 12 h addendum sits in the non-authoritative English companion `docs/PROTOCOL_V13_PREREG_EN.md`, which is not hashed inside `v13_1_protocol_lock.json` — v13.1 is bound by code/lock hashes `fd43e8c5…` / `61bbeeb3…`). The 2020–2026 block is not read, scored or referenced
 by any v13/v13.1 decision. The 2017–2019 holdout was read exactly once by
@@ -84,7 +84,7 @@ All six single models:
 | `rf` | 0.6122 | 0.7031 | 0.5422 | 192 | 135 | 0.01394 | +0.92 | yes |
 | `lgbm` | 0.5917 | 0.6898 | 0.5181 | 187 | 129 | 0.01444 | +1.00 | yes |
 
-*(†Exact tie across all reported metrics. Predictions across all 51 specs span `186–201`; 14 of 51 specs fail the aggregate overlap-free `0.015/day` budget: `logreg` at `0.01618/day`, 12 blends involving `logreg`, and `blend:hgb+lgbm@0.35` at `0.01593/day`, `F1 = 0.6198`. Under standard `(Pred − TP) / 4,018`, two additional specs flip above `0.015/day` (‡): `blend:hgb+lgbm@0.5` (`0.01493 → 0.01518`) and `blend:logreg+rf@0.35` (`0.01468 → 0.01518`); winner `extratrees` stays below (`51/4,018 = 0.01269`). `Budget` reflects realised aggregate 2006–2016 overlap-free `FA/day ≤ 0.015`, not pre-`Y` selection.)*
+*(†Exact tie across all reported metrics. Predictions across all 51 specs span `182–209` (`blend:hgb+logreg@0.35` minimum, `blend:hgb+logreg@0.65` maximum); the 15 displayed rows (top 10 plus six single models) span `186–201`; 14 of 51 specs fail the aggregate overlap-free `0.015/day` budget: `logreg` at `0.01618/day`, 12 blends involving `logreg`, and `blend:hgb+lgbm@0.35` at `0.01593/day`, `F1 = 0.6198`. Under standard `(Pred − TP) / 4,018`, two additional specs flip above `0.015/day` (‡): `blend:hgb+lgbm@0.5` (`0.01493 → 0.01518`) and `blend:logreg+rf@0.35` (`0.01468 → 0.01518`); winner `extratrees` stays below (`51/4,018 = 0.01269`). `Budget` reflects realised aggregate 2006–2016 overlap-free `FA/day ≤ 0.015`, not pre-`Y` selection.)*
 
 Complete ranking of all 51 v13.1 specifications (sorted by `meets_budget`, `F1`, `-FA/day`; also shows standard `(Pred − TP) / 4,018` rate — rows flipping above `0.015/day` marked `‡`):
 
@@ -242,7 +242,7 @@ Deployed `platt_live` maps inside `layer1_live_meta_v13_1.joblib` (terminal sele
 ## 9. Primary catalogue and method citations
 
 - King, J. H., & Papitashvili, N. E. (2005). OMNIWeb solar wind data. *J. Geophys. Res. Space Phys.*, 110, A02104. DOI `10.1029/2004JA010649`.
-- Richardson, I. G., & Cane, H. V. (2010). Near-Earth ICMEs (Solar Cycle 23). *Solar Physics*, 264, 189–237. DOI `10.1007/s11207-010-9559-9`.
+- Richardson, I. G., & Cane, H. V. (2010). Near-Earth Interplanetary Coronal Mass Ejections During Solar Cycle 23 (1996–2009): Catalog and Summary of Properties. *Solar Physics*, 264, 189–237. DOI `10.1007/s11207-010-9568-6`.
 - Möstl, C. et al. (2020). HELIO4CAST ICMECAT (533/831 events in the clean catalogue). *ApJ*, 903(2), 92. DOI `10.3847/1538-4357/abb9a1` (dataset DOI `10.6084/m9.figshare.6356420`).
 - Rüdisser, H. T., Nguyen, G., Le Louëdec, J., Davies, E. E., & Möstl, C. (2026). ARCANE — Early Detection of ICMEs. *Space Weather*, 24(2), e2025SW004537. DOI `10.1029/2025SW004537`.
 - Paszke, A. et al. (2019). PyTorch. *NeurIPS*, 32. DOI `10.48550/arXiv.1912.01703`.
