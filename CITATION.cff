@@ -25,29 +25,38 @@ abstract: >-
   0.7448]). The 7.79 MB deployed payload enforces the 12 h contract (pending
   before 12 h of observed run); all shipped hashes, strict JSON results,
   causality probe and synthetic live contract are reproducible from the
-  public package. The 2020-2026 block is not read by v13/v13.1. Version 4.9.3
-  is the consistent scientific and editorial release: it corrects the
-  Richardson & Cane (2010) reference (Solar Physics 264, 189-237, DOI
-  10.1007/s11207-010-9568-6), states the 51-spec prediction range (182-209)
-  versus the 15 displayed rows (186-201), and ships make_figures.py to
-  regenerate the four 300-DPI figures from the archived evaluation JSONs,
-  protocol locks, and deployed payload; all frozen v4.9.0 code, locks, and
-  evaluation results remain byte-identical.
+  public package. The 2020-2026 block is not read by v13/v13.1. Version 4.9.4
+  is the corrected academic and editorial release: it retains the v4.9.3
+  Richardson & Cane (2010) reference and 51-spec prediction-range fixes,
+  aligns the manuscript with the frozen code (composite BCE with
+  pos_weight=4.0 + Dice + interval consistency + auxiliary heads, OOF folds
+  Y=2006-2016 versus terminal Y=2017 deployment fold, 198 causal features
+  built directly from the 25-channel store, five seeded stochastic learners
+  and deterministic lbfgs logreg, 731 daily phase samples, and heavy-artifact
+  sizes 412.5 MB / 244.2 MB / 16.5 MB), distinguishes protocol-lock hashes
+  (code and inputs only) from the archived full-tree audit of 120 caches,
+  adds Saerens et al. (2002), and ships reconciled make_figures.py and
+  corrected 300-DPI figures that regenerate byte-identically in repository
+  and flat archive layouts. Frozen v4.9.0 code, locks, payload, and
+  evaluation results remain byte-identical to v4.9.3.
 authors:
   - family-names: "Manah"
     given-names: "Zar"
     alias: "Zar-Manah"
     orcid: "https://orcid.org/0009-0007-8443-8999"
     affiliation: "Independent Researcher, Madrid, Spain"
-version: "4.9.3"
-doi: "10.5281/zenodo.25631469"
+version: "4.9.4"
+doi: "10.5281/zenodo.25656018"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.24215019"
     description: "Zenodo Concept DOI representing all versions of HELIOS"
   - type: doi
+    value: "10.5281/zenodo.25656018"
+    description: "Zenodo Version 4.9.4 DOI"
+  - type: doi
     value: "10.5281/zenodo.25631469"
-    description: "Zenodo Version 4.9.3 DOI"
+    description: "Prior Zenodo Version 4.9.3 DOI"
   - type: doi
     value: "10.5281/zenodo.25630246"
     description: "Prior Zenodo Version 4.9.2 DOI"
@@ -58,7 +67,7 @@ identifiers:
     value: "10.5281/zenodo.25583461"
     description: "Prior Zenodo Version 4.9.0 DOI (frozen code snapshot)"
 repository-code: "https://github.com/Zar-Manah/HELIOS-Space-Weather"
-date-released: "2026-12-25"
+date-released: "2026-12-26"
 license:
   - "MIT"
   - "CC-BY-4.0"

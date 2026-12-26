@@ -1,6 +1,6 @@
-# HELIOS v4.9.3 — Layer-1 Live Meta v13.1 Verification Summary
+# HELIOS v4.9.4 — Layer-1 Live Meta v13.1 Verification Summary
 
-*(Consistent scientific & editorial release of the v4.9.0 summary, DOI `10.5281/zenodo.25583461`, archived as Zenodo v4.9.3, DOI `10.5281/zenodo.25631469`; prior v4.9.2 `10.5281/zenodo.25630246`, v4.9.1 `10.5281/zenodo.25629137`, v4.9.0 `10.5281/zenodo.25583461`. No model, lock, or evaluation metric was changed.)*
+*(Corrected academic & editorial release of the v4.9.0 summary, DOI `10.5281/zenodo.25583461`, archived as Zenodo v4.9.4, DOI `10.5281/zenodo.25656018`; prior v4.9.3 `10.5281/zenodo.25631469`, v4.9.2 `10.5281/zenodo.25630246`, v4.9.1 `10.5281/zenodo.25629137`, v4.9.0 `10.5281/zenodo.25583461`. No model, lock, or evaluation metric was changed.)*
 
 All figures below come from the frozen pre-2020 protocol (`docs/PROTOCOL_V13_PREREG.md`, SHA-256 `b59cbfaa…`, original Spanish document covering v13 3 h only; the v13.1 12 h addendum sits in the non-authoritative English companion `docs/PROTOCOL_V13_PREREG_EN.md`, which is not hashed inside `v13_1_protocol_lock.json` — v13.1 is bound by code/lock hashes `fd43e8c5…` / `61bbeeb3…`). The 2020–2026 block is not read, scored or referenced
 by any v13/v13.1 decision. The 2017–2019 holdout was read exactly once by
@@ -20,9 +20,11 @@ by any v13/v13.1 decision. The 2017–2019 holdout was read exactly once by
 | Deployed v13.1 payload | 7,786,170 bytes, SHA-256 `e32e427c0326c786ec1af26361017650ffa53b541bf4ac9af09c2e7459535f84` |
 | Legacy v8 payload (test fixture) | 2,899,963 bytes, SHA-256 `485dedf30e4809871d7ff8ecff3a99d4f6ead1d2b8aec9ac0f6db0dbf7d8913d` |
 
-Heavy inputs not redistributed (hashes recorded in `results/v13_protocol_lock.json`):
+Heavy inputs not redistributed (sizes `412.5 MB` / `244.2 MB` / `16.5 MB`; hashes recorded in `results/v13_protocol_lock.json`):
 dataset `2385d8b8…f6ce951ae776be9`, physics `996d02df…a09dfaa2f`, multitask
-`5fef6c4b…ccf02110cfd7`.
+`5fef6c4b…ccf02110cfd7`. The locks contain no probability-cache or `.pt`
+checkpoint digests; the archived full-tree audit validated all 120 caches
+against their embedded provenance.
 
 ## 2. Temporal blocks
 
@@ -189,7 +191,7 @@ Aggregate OOF Wilson 95% CIs: Precision `[0.6628, 0.7884]` (`138/189`), Recall `
 
 Base selection block `[2004, 2006)`:
 
-| Architecture | Slope a | Unshifted b_fit | Intercept shift Δb | Served b | Target prior | Raw prior | n phase rows |
+| Architecture | Slope a | Unshifted b_fit | Intercept shift Δb | Served b | Target prior | Raw prior | Daily phase samples (n) |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `unet` | 0.4769 | −0.8239 | +0.3948 | −0.4292 | 0.1321 | 0.0930 | 731 |
 | `resconformer` | 0.4840 | −0.8665 | +0.3948 | −0.4717 | 0.1321 | 0.0930 | 731 |
@@ -199,7 +201,7 @@ Base selection block `[2004, 2006)`:
 
 Deployed `platt_live` maps inside `layer1_live_meta_v13_1.joblib` (terminal selection block `[2015, 2017)`):
 
-| Architecture | Slope a | Unshifted b_fit | Intercept shift Δb | Served b | Target prior | Raw prior | n phase rows |
+| Architecture | Slope a | Unshifted b_fit | Intercept shift Δb | Served b | Target prior | Raw prior | Daily phase samples (n) |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `unet` | 0.7263 | −1.9970 | +0.2955 | −1.7015 | 0.0986 | 0.0752 | 731 |
 | `resconformer` | 0.6920 | −2.0969 | +0.2955 | −1.8014 | 0.0986 | 0.0752 | 731 |
@@ -207,7 +209,7 @@ Deployed `platt_live` maps inside `layer1_live_meta_v13_1.joblib` (terminal sele
 | `gatedtcn` | 0.5565 | −0.7194 | +0.2955 | −0.4239 | 0.0986 | 0.0752 | 731 |
 | `convnextlstm` | 1.0385 | −3.3999 | +0.2955 | −3.1043 | 0.0986 | 0.0752 | 731 |
 
-| OOF year Y | Δb (logit) | Target prior | Raw prior | n phase rows |
+| OOF year Y | Δb (logit) | Target prior | Raw prior | Daily phase samples (n) |
 |---|---:|---:|---:|---:|
 | 2006 | +0.395 | 0.1321 | 0.0930 | 731 |
 | 2007 | +0.665 | 0.1274 | 0.0699 | 730 |
@@ -237,7 +239,8 @@ Deployed `platt_live` maps inside `layer1_live_meta_v13_1.joblib` (terminal sele
   `long p=0.7159 pending=False` and `short p=0.0 pending=True`). That full-tree
   run requires the heavy datasets and Stage-1 caches not shipped here.
 - The single skipped public test is `test_v13_artifacts_contract`, which needs
-  the 393 MB dataset and 233 MB physics store (rebuildable from raw sources).
+  the 412.5 MB dataset, 244.2 MB physics store, and 16.5 MB multitask file
+  (rebuildable from raw sources).
 
 ## 9. Primary catalogue and method citations
 

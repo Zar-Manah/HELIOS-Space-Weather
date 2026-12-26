@@ -1,10 +1,11 @@
-# ☀️ HELIOS v4.9.3 — Layer-1 Live Meta v13.1 & Zero-Server Space Weather Cockpit
+# ☀️ HELIOS v4.9.4 — Layer-1 Live Meta v13.1 & Zero-Server Space Weather Cockpit
 
-> **HELIOS v4.9.3 is the consistent scientific and editorial release of the technical manuscript, 300-DPI figures, `RESULTS_TABLE.md`, `README.md`, `CITATION.cff`, and `SHA256SUMS.txt`, while keeping all frozen v4.9.0 models, protocol locks, evaluation JSONs, and the v4.8 zero-server browser cockpit byte-identical. This release corrects the Richardson & Cane (2010) reference, states prediction ranges for all 51 specs versus the 15 displayed rows, distinguishes per-horizon winning F1 from fixed-estimator `extratrees` F1, and ships a deterministic `make_figures.py` that regenerates the four shipped 300-DPI figures from the archived data.**
+> **HELIOS v4.9.4 is the corrected academic and editorial release: it aligns the technical manuscript and all four 300-DPI figures with the frozen v4.9.0 code, protocol locks, evaluation JSONs, deployed payload, and v4.8 zero-server browser cockpit, all of which remain byte-identical. It retains the v4.9.3 reference and 51-spec range corrections, and additionally corrects the Stage-1 composite loss description (weighted BCE with `pos_weight=4.0` + Dice + interval consistency + auxiliary heads), clarifies the OOF folds (`Y=2006–2016`) versus the terminal `Y=2017` deployment fold and label-year boundary, states that the 198 causal features are built directly from the 25-channel store (probe: 203 raw kept 198; four absent Wind-only channels rejected), specifies five seeded stochastic learners with deterministic `lbfgs` `logreg`, uses `731 daily phase samples`, records the `412.5 MB` / `244.2 MB` / `16.5 MB` heavy-artifact sizes, distinguishes protocol-lock hashes (no cache or checkpoint digests) from the archived full-tree audit of 120 caches, adds Saerens et al. (2002) and renumbers references to 14, and ships a reconciled `make_figures.py` that regenerates all four figures byte-identically in both the repository and flat Zenodo layouts.**
 
-[![Version](https://img.shields.io/badge/Version-4.9.3-blue.svg)](https://github.com/Zar-Manah/HELIOS-Space-Weather/releases/tag/v4.9.3)
+[![Version](https://img.shields.io/badge/Version-4.9.4-blue.svg)](https://github.com/Zar-Manah/HELIOS-Space-Weather/releases/tag/v4.9.4)
 [![Concept DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24215019.svg)](https://doi.org/10.5281/zenodo.24215019)
-[![Version 4.9.3 DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25631469-0284c7.svg)](https://doi.org/10.5281/zenodo.25631469)
+[![Version 4.9.4 DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25656018-0284c7.svg)](https://doi.org/10.5281/zenodo.25656018)
+[![Prior v4.9.3 DOI](https://img.shields.io/badge/Prior%20v4.9.3-10.5281%2Fzenodo.25631469-64748b.svg)](https://doi.org/10.5281/zenodo.25631469)
 [![Prior v4.9.2 DOI](https://img.shields.io/badge/Prior%20v4.9.2-10.5281%2Fzenodo.25630246-64748b.svg)](https://doi.org/10.5281/zenodo.25630246)
 [![Prior v4.9.1 DOI](https://img.shields.io/badge/Prior%20v4.9.1-10.5281%2Fzenodo.25629137-64748b.svg)](https://doi.org/10.5281/zenodo.25629137)
 [![Prior v4.9.0 DOI](https://img.shields.io/badge/Prior%20v4.9.0-10.5281%2Fzenodo.25583461-64748b.svg)](https://doi.org/10.5281/zenodo.25583461)
@@ -55,7 +56,7 @@ Native OOF horizon sweep (source: [`results/v13_oof_horizons_diag.json`](results
 
 `checkpoints/layer1_live_meta.joblib` (`2,899,963` bytes) is a legacy v8 payload retained only as a test fixture for the historical CLI contract; it is not part of the v13/v13.1 pipeline.
 
-Heavy rebuildable artefacts are **not** redistributed: the `v13` dataset (`393 MB`), physics store (`233 MB`), multitask file (`16 MB`), 120 Stage-1 probability caches and Stage-1 `.pt` checkpoints. Their SHA-256 values are pinned in the protocol lock, and the dataset/caches can be rebuilt from raw sources with the frozen code. Consequently `test_v13_artifacts_contract` is skipped when those files are absent.
+Heavy rebuildable artefacts are **not** redistributed: the `v13` dataset (`412.5 MB`, `412,547,477` bytes), physics store (`244.2 MB`, `244,156,788` bytes), multitask file (`16.5 MB`, `16,510,557` bytes), 120 Stage-1 probability caches and Stage-1 `.pt` checkpoints. The protocol locks hash the frozen code and the four v13 input files (event catalogue, dataset, physics store, multitask file); they contain no probability-cache or `.pt` checkpoint digests. The archived full-tree audit (`results/audit_v13_1_full_tree.log`) validated all 120 caches against their embedded provenance (`dataset_sha256`, `phys_sha256`, `code_sha256`, and `ckpt_sha256` recomputed against the matching `.pt` bytes). The dataset and caches can be rebuilt from raw sources with the frozen code. Consequently `test_v13_artifacts_contract` is skipped when those files are absent.
 
 ---
 
@@ -148,12 +149,12 @@ Every model trains strictly prior to **`2020-01-01 00:00:00 UTC`** and is evalua
 
 ## 📄 Academic Preprints, Tables & Figures
 
-The v4.9.3 consistent technical study, complete 51-spec ranking table and 300 DPI figures live in [`paper/v4_9/`](paper/v4_9/) (matching Zenodo v4.9.3, DOI [`10.5281/zenodo.25631469`](https://doi.org/10.5281/zenodo.25631469); the frozen v4.9.0 code snapshot stays tagged at [`v4.9.0`](https://github.com/Zar-Manah/HELIOS-Space-Weather/tree/v4.9.0) and archived under prior v4.9.2 DOI [`10.5281/zenodo.25630246`](https://doi.org/10.5281/zenodo.25630246)):
+The v4.9.4 corrected technical study, complete 51-spec ranking table and 300 DPI figures live in [`paper/v4_9/`](paper/v4_9/) (matching Zenodo v4.9.4, DOI [`10.5281/zenodo.25656018`](https://doi.org/10.5281/zenodo.25656018); the frozen v4.9.0 code snapshot stays tagged at [`v4.9.0`](https://github.com/Zar-Manah/HELIOS-Space-Weather/tree/v4.9.0) and archived byte-identically in the release tarball, with prior versions under DOI [`10.5281/zenodo.25631469`](https://doi.org/10.5281/zenodo.25631469) (v4.9.3), [`10.5281/zenodo.25630246`](https://doi.org/10.5281/zenodo.25630246) (v4.9.2), [`10.5281/zenodo.25629137`](https://doi.org/10.5281/zenodo.25629137) (v4.9.1), and [`10.5281/zenodo.25583461`](https://doi.org/10.5281/zenodo.25583461) (v4.9.0)):
 - **Preprint PDF**: [`paper/v4_9/manuscript_v4_9.pdf`](paper/v4_9/manuscript_v4_9.pdf)
 - **Markdown & HTML Source**: [`paper/v4_9/manuscript_v4_9.md`](paper/v4_9/manuscript_v4_9.md), [`paper/v4_9/manuscript_v4_9.html`](paper/v4_9/manuscript_v4_9.html)
 - **Summary & Full 51-Spec Tables**: [`paper/v4_9/RESULTS_TABLE.md`](paper/v4_9/RESULTS_TABLE.md)
 - **Figures (300 DPI)**: [`fig1_protocol_timeline.png`](paper/v4_9/figures/fig1_protocol_timeline.png), [`fig2_platt.png`](paper/v4_9/figures/fig2_platt.png), [`fig3_horizon_specs.png`](paper/v4_9/figures/fig3_horizon_specs.png), [`fig4_oof_holdout.png`](paper/v4_9/figures/fig4_oof_holdout.png)
-- **Figure regeneration script**: [`paper/v4_9/make_figures.py`](paper/v4_9/make_figures.py) (reproduces the four current 300-DPI figures deterministically from the shipped evaluation JSONs, protocol locks, and deployed payload; a top-level copy is included in the Zenodo archive)
+- **Figure regeneration script**: [`paper/v4_9/make_figures.py`](paper/v4_9/make_figures.py) (deterministically reproduces the four shipped 300-DPI figures from the shipped evaluation JSONs, v13 protocol lock, and deployed payload in both the repository layout and a flat Zenodo extraction; a top-level copy is included in the Zenodo archive)
 
 The unchanged v4.8 cockpit study remains archived in [`paper/v4_8/`](paper/v4_8/):
 - **Preprint PDF**: [`paper/v4_8/manuscript_v4.pdf`](paper/v4_8/manuscript_v4.pdf)
@@ -199,6 +200,6 @@ Raw OMNI 5-minute `.asc` archives (`2.6 GB` total under `v4_local/data/`) are ex
 - **Data & Method Sources**: NASA SOHO/LASCO CDAW CME Catalog, Richardson & Cane (2010) ICME Table, HELIO4CAST ICMECAT (Möstl et al., 2020; DOI `10.3847/1538-4357/abb9a1`), ARCANE overlap convention (Rüdisser et al., 2026; DOI `10.1029/2025SW004537`), PyTorch (Paszke et al., 2019), NASA OMNIWeb (SPDF; King & Papitashvili, 2005), Kyoto WDC for Geomagnetism, NOAA SWPC RTSW/DONKI feeds, NASA SDO/HMI & JSOC SHARP.
 - **Code & Browser Bundle**: MIT License ([`LICENSE`](LICENSE)).
 - **Manuscripts, Figures & Datasets**: Creative Commons Attribution 4.0 International ([`LICENSE-DATA.md`](LICENSE-DATA.md)).
-- **Citation**: Concept DOI [`10.5281/zenodo.24215019`](https://doi.org/10.5281/zenodo.24215019) · Version 4.9.3 DOI [`10.5281/zenodo.25631469`](https://doi.org/10.5281/zenodo.25631469) · Prior v4.9.2 (`10.5281/zenodo.25630246`), v4.9.1 (`10.5281/zenodo.25629137`) & v4.9.0 DOI [`10.5281/zenodo.25583461`](https://doi.org/10.5281/zenodo.25583461) · Previous v4.8.0 DOI [`10.5281/zenodo.24641650`](https://doi.org/10.5281/zenodo.24641650) · ORCID [`0009-0007-8443-8999`](https://orcid.org/0009-0007-8443-8999).
+- **Citation**: Concept DOI [`10.5281/zenodo.24215019`](https://doi.org/10.5281/zenodo.24215019) · Version 4.9.4 DOI [`10.5281/zenodo.25656018`](https://doi.org/10.5281/zenodo.25656018) · Prior v4.9.3 (`10.5281/zenodo.25631469`), v4.9.2 (`10.5281/zenodo.25630246`), v4.9.1 (`10.5281/zenodo.25629137`) & v4.9.0 DOI [`10.5281/zenodo.25583461`](https://doi.org/10.5281/zenodo.25583461) · Previous v4.8.0 DOI [`10.5281/zenodo.24641650`](https://doi.org/10.5281/zenodo.24641650) · ORCID [`0009-0007-8443-8999`](https://orcid.org/0009-0007-8443-8999).
 
 Crafted with passion in Spain.

@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Generate the four camera-ready figures for the HELIOS v4.9 study.
+"""Generate the four camera-ready figures for the HELIOS v4.9.4 study.
 
-Reads only the frozen v13/v13.1 result JSONs and the deployed v13.1 payload
-(``platt_live``) shipped with the public release, and writes deterministic
-300 DPI PNGs.  Works both in the repository tree (``paper/v4_9/``) and in the
-flattened Zenodo archive (JSONs/side files beside this script).
+Reads only the frozen v13/v13.1 result JSONs, the v13 protocol lock, and the
+deployed v13.1 payload (``platt_live``) shipped with the public release, and
+writes deterministic 300 DPI PNGs.  Works both in the repository tree
+(``paper/v4_9/make_figures.py`` -> ``paper/v4_9/figures/``) and in the
+flattened Zenodo archive (JSONs and payload beside this script -> current dir).
 """
 from __future__ import annotations
 
 import json
+import math
+import pathlib
+import sys
 from pathlib import Path
 
 import joblib
@@ -16,9 +20,9 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.patches as mpatches
+import matplotlib.patheffects as pe
 from matplotlib.lines import Line2D
-from matplotlib.patches import Patch
-from matplotlib.ticker import MultipleLocator
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
@@ -38,604 +42,598 @@ def _find(name: str, extra: tuple[Path, ...] = ()) -> Path:
     raise FileNotFoundError(f"cannot locate required release artefact: {name}")
 
 
-def load(name: str):
-    with open(_find(name), "r", encoding="utf-8") as fh:
-        return json.load(fh)
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+def load_strict(path: pathlib.Path) -> dict:
+    def _bad(c: str):
+        raise ValueError(f"Non-standard JSON constant {c!r} in {path}")
+    return json.loads(path.read_text(encoding="utf-8"), parse_constant=_bad)
 
 
-OOF13 = load("v13_oof_eval.json")
-OOF131 = load("v13_1_oof_eval.json")
-HOLD = load("v13_1_holdout_eval.json")
-DIAG = load("v13_oof_horizons_diag.json")
-LOCK13 = load("v13_protocol_lock.json")
-PAYLOAD = joblib.load(_find("layer1_live_meta_v13_1.joblib"))
-
-INK = "#1f2933"
-SLATE = "#52606d"
-MUTED = "#829ab1"
-GRID = "#dce4ec"
-BLUE = "#2e6b9e"
-BAR_BLUE = "#3f77a5"
-PURPLE = "#796291"
-TEAL = "#2a8c82"
-BAR_TEAL = "#3b958c"
-AMBER = "#c47d2b"
-RED = "#b53d3d"
-NAVY = "#1b3b6f"
-
-plt.rcParams.update({
-    "font.family": "sans-serif",
-    "font.sans-serif": ["Arial", "Helvetica", "Liberation Sans", "DejaVu Sans"],
-    "font.size": 8.0,
-    "axes.titlesize": 8.6,
-    "axes.titleweight": "bold",
-    "axes.titlepad": 10,
-    "axes.labelsize": 8.2,
-    "axes.edgecolor": MUTED,
-    "axes.linewidth": 0.8,
-    "axes.labelcolor": SLATE,
-    "xtick.color": SLATE,
-    "ytick.color": SLATE,
-    "xtick.labelsize": 7.6,
-    "ytick.labelsize": 7.6,
-    "xtick.major.size": 2.6,
-    "ytick.major.size": 2.6,
-    "xtick.major.width": 0.7,
-    "ytick.major.width": 0.7,
-    "axes.grid": True,
-    "grid.color": GRID,
-    "grid.linewidth": 0.65,
-    "grid.linestyle": ":",
-    "axes.axisbelow": True,
-    "axes.spines.top": False,
-    "axes.spines.right": False,
-    "legend.frameon": False,
-    "legend.fontsize": 7.0,
-    "figure.facecolor": "white",
-    "axes.facecolor": "white",
-    "savefig.dpi": 300,
-    "savefig.facecolor": "white",
-})
-
-
-def _year_decimal(iso: str) -> float:
-    return int(iso[:4]) + (int(iso[5:7]) - 1) / 12.0
-
-
-def _wilson(k: int, n: int, z: float = 1.959963984540054) -> tuple[float, float]:
+def wilson_ci(k: int, n: int, z: float = 1.959963984540054) -> tuple[float, float, float]:
     p = k / n
     den = 1.0 + z * z / n
-    mid = (p + z * z / (2.0 * n)) / den
-    half = z * np.sqrt(p * (1.0 - p) / n + z * z / (4.0 * n * n)) / den
-    return mid - half, mid + half
+    ctr = (p + z * z / (2.0 * n)) / den
+    half = z * math.sqrt((p * (1.0 - p) + z * z / (4.0 * n)) / n) / den
+    return p, max(0.0, ctr - half), min(1.0, ctr + half)
+
+
+def logit(p: np.ndarray | float):
+    p_c = np.clip(p, 1e-6, 1.0 - 1e-6)
+    return np.log(p_c / (1.0 - p_c))
+
+
+def sigmoid(x: np.ndarray | float):
+    return 1.0 / (1.0 + np.exp(-x))
+
+
+def fmt_minus(val: float, nd: int = 3, sign: bool = True) -> str:
+    s = f"{val:+.{nd}f}" if sign else f"{val:.{nd}f}"
+    return s.replace("-", "\u2212")
+
+
+def setup_mpl() -> None:
+    plt.rcParams.update({
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Helvetica Neue", "Arial", "DejaVu Sans"],
+        "font.size": 8.0,
+        "axes.titlesize": 9.2,
+        "axes.titleweight": "bold",
+        "axes.labelsize": 8.0,
+        "axes.edgecolor": "#829AB1",
+        "axes.linewidth": 0.65,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+        "xtick.color": "#334E68",
+        "ytick.color": "#334E68",
+        "xtick.labelsize": 7.3,
+        "ytick.labelsize": 7.3,
+        "xtick.major.width": 0.6,
+        "ytick.major.width": 0.6,
+        "xtick.major.size": 3.0,
+        "ytick.major.size": 3.0,
+        "grid.color": "#E4E7EB",
+        "grid.linewidth": 0.55,
+        "figure.facecolor": "white",
+        "axes.facecolor": "white",
+        "savefig.facecolor": "white",
+        "savefig.dpi": 300,
+    })
+
+
+# Muted Nature / AGU Space Weather editorial palette (colorblind-safe)
+INK = "#1F2933"
+MUTED = "#52606D"
+NAVY = "#243447"
+BLUE = "#2E6B9E"
+TEAL = "#2A8C82"
+AMBER = "#C47D2B"
+PURPLE = "#6E5588"
+RED = "#B53D3D"
+SLATE = "#9FB3C8"
+LIGHT_BG = "#F0F4F8"
+HALO = [pe.withStroke(linewidth=2.3, foreground="white")]
+HALO_THIN = [pe.withStroke(linewidth=1.8, foreground="white")]
+ARCH_COLORS = {
+    "unet": "#6E5588",
+    "resconformer": "#2E6B9E",
+    "gatedssm": "#2A8C82",
+    "gatedtcn": "#C47D2B",
+    "convnextlstm": "#1B3B6F",
+}
+ARCH_ORDER = ["unet", "resconformer", "gatedssm", "gatedtcn", "convnextlstm"]
 
 
 # ---------------------------------------------------------------------------
-# Figure 1 — frozen temporal protocol and causal Stage-2 decision prefix
+# Figures (Nature / AGU Space Weather publication quality, 300 DPI)
 # ---------------------------------------------------------------------------
-def fig1_protocol_timeline():
-    fig = plt.figure(figsize=(8.0, 4.55))
-    ax = fig.add_axes([0.1096, 0.5575, 0.8713, 0.2894])
-    colors = {
-        "warmup": "#c5d2df",
-        "train": "#243447",
-        "val_select": TEAL,
-        "oof_eval": BLUE,
-        "holdout": AMBER,
-    }
-    blocks = LOCK13["blocks"]
-    events = LOCK13["block_events"]
-    rows = LOCK13["block_rows"]
-    y0, height = 0.53, 0.36
-    for block in blocks:
-        name = block["name"]
-        lo = _year_decimal(block["lo"])
-        hi = _year_decimal(block["hi"])
-        ax.barh(y0, hi - lo, left=lo, height=height,
-                color=colors[name], edgecolor="white", linewidth=0.9,
-                zorder=3)
-    # 2020-2026 block outside the frozen protocol
-    ax.barh(y0, 6.58, left=2020.0, height=height, color="#f0f4f8",
-            edgecolor=MUTED, hatch="///", linewidth=0.7, zorder=2)
-
-    # In-bar labels
-    ax.text(2000.0, y0, f"train  [1996, 2004)\n{events['train']} events · {rows['train']['rows']:,} rows",
-            ha="center", va="center", color="white", fontsize=6.9,
-            fontweight="bold", zorder=5)
-    ax.text(2011.5, y0, f"oof_eval  [2006, 2017)\n{events['oof_eval']} events · {rows['oof_eval']['rows']:,} rows",
-            ha="center", va="center", color="white", fontsize=6.9,
-            fontweight="bold", zorder=5)
-    ax.text(2018.5, y0, f"holdout\n{events['holdout']} ev · 315k",
-            ha="center", va="center", color="white", fontsize=6.1,
-            fontweight="bold", zorder=5)
-    ax.text(2023.3, y0, "2020–2026\nnot read (214 ev)", ha="center", va="center",
-            color=SLATE, fontsize=7.2, zorder=5,
-            bbox=dict(facecolor="#f0f4f8", edgecolor="none", pad=0.7, alpha=0.90))
-
-    # Callouts for warmup, val_select, and holdout
-    ax.annotate(
-        f"warmup  [1995, 1996)\n{events['warmup']} events · {rows['warmup']['rows']:,} rows",
-        xy=(1995.55, y0 + height / 2), xytext=(1995.2, 0.915),
-        ha="left", va="center", fontsize=6.9, color=SLATE,
-        arrowprops=dict(arrowstyle="-", color="#9fb3c8", lw=0.8),
-    )
-    ax.annotate(
-        f"val_select  [2004, 2006)\n{events['val_select']} events · {rows['val_select']['rows']:,} rows",
-        xy=(2005.0, y0 - height / 2), xytext=(2005.0, 0.095),
-        ha="center", va="center", fontsize=6.9, color=TEAL,
-        fontweight="bold",
-        arrowprops=dict(arrowstyle="-", color=TEAL, lw=0.8),
-    )
-    ax.annotate(
-        "[2017, 2020) single-shot reserve\nread once on 2026-12-21",
-        xy=(2019.0, y0 + height / 2), xytext=(2018.2, 0.955),
-        ha="center", va="center", fontsize=6.8, color="#8a4a13",
-        fontweight="bold",
-        arrowprops=dict(arrowstyle="-", color=AMBER, lw=0.8),
+def make_fig1(lock13: dict) -> None:
+    fig, (ax1, ax2) = plt.subplots(
+        2, 1, figsize=(8.0, 4.55),
+        gridspec_kw={"height_ratios": [1.28, 0.92], "hspace": 0.60},
     )
 
-    for year, label, tx, ha in (
-        (2017.0, "DECISION_END  2017-01-01", 2014.4, "center"),
-        (2020.0, "HOLDOUT_END  2020-01-01", 2024.0, "center"),
-    ):
-        ax.axvline(year, color=INK, ls="--", lw=0.9, zorder=4)
-        ax.annotate(label, xy=(year, 0.31), xytext=(tx, 0.06 if year == 2017.0 else 0.16),
-                    ha=ha, va="center", fontsize=6.4, color=INK, fontweight="bold",
-                    arrowprops=dict(arrowstyle="-", color=INK, lw=0.75),
-                    zorder=6)
+    # Panel (a): sleek horizontal temporal protocol timeline [start, end)
+    bar_y, bar_h = 0.40, 0.30
+    blocks = [
+        (1995.0, 1996.0, "#BCCCDC", None),
+        (1996.0, 2004.0, NAVY, "train  [1996, 2004)\n271 events · 841,536 rows"),
+        (2004.0, 2006.0, TEAL, None),
+        (2006.0, 2017.0, BLUE, "oof_eval  [2006, 2017)\n249 events · 1,157,184 rows"),
+        (2017.0, 2020.0, AMBER, "holdout\n32 ev · 315k"),
+    ]
+    for x0, x1, col, inner in blocks:
+        rect = mpatches.Rectangle(
+            (x0, bar_y), x1 - x0, bar_h,
+            facecolor=col, edgecolor="white", linewidth=1.1, zorder=2,
+        )
+        ax1.add_patch(rect)
+        if inner:
+            xm = 0.5 * (x0 + x1)
+            fs = 6.2 if (x1 - x0) <= 3.1 else 7.2
+            ax1.text(xm, bar_y + 0.5 * bar_h, inner, ha="center", va="center",
+                     fontsize=fs, color="white", fontweight="bold", zorder=4, linespacing=1.25)
 
-    ax.set_xlim(1994.75, 2026.8)
-    ax.set_ylim(0.0, 1.08)
-    ax.set_yticks([])
-    ax.set_xticks([1995, 1998, 2001, 2004, 2007, 2010, 2013, 2016, 2019, 2022, 2025])
-    ax.set_xlabel("UTC year (half-open [start, end); 617 pre-2020 + 214 post-2020 = 831 clean ICME events)")
-    ax.set_title("a  Frozen temporal protocol and block counts", loc="left", x=0.0)
-    ax.grid(axis="y", visible=False)
-    ax.xaxis.grid(True)
-    ax.tick_params(axis="x", pad=5)
+    # Unread 2020-2026 block with ultra-soft architectural hatch
+    unread = mpatches.Rectangle(
+        (2020.0, bar_y), 6.58, bar_h,
+        facecolor="#F4F6F8", edgecolor="#9FB3C8", linewidth=0.8, hatch="///", zorder=2,
+    )
+    ax1.add_patch(unread)
+    ax1.text(
+        2023.29, bar_y + 0.5 * bar_h, "2020–2026\nnot read  (214 ev)",
+        ha="center", va="center", fontsize=6.4, color=MUTED, fontweight="bold",
+        path_effects=[pe.withStroke(linewidth=3.0, foreground="#F4F6F8")], zorder=4, linespacing=1.25,
+    )
 
-    # Panel b: causal decision prefixes
-    ax2 = fig.add_axes([0.1096, 0.1099, 0.8713, 0.2615])
-    ax2.set_xlim(0, 24)
-    ax2.set_ylim(0.0, 2.0)
-    bh = 0.42
-    y_top, y_bot = 1.19, 0.23
+    # Clean non-overlapping callouts above & below the timeline
+    ax1.annotate(
+        "warmup  [1995, 1996)\n11 events · 105,120 rows",
+        xy=(1995.5, bar_y + bar_h), xytext=(1995.5, 0.90),
+        ha="left", va="center", fontsize=6.4, color=MUTED, linespacing=1.25,
+        arrowprops=dict(arrowstyle="-", color="#9FB3C8", lw=0.75, shrinkA=0, shrinkB=2),
+    )
+    ax1.annotate(
+        "val_select  [2004, 2006)\n54 events · 210,528 rows",
+        xy=(2005.0, bar_y), xytext=(2005.0, 0.14),
+        ha="center", va="center", fontsize=6.4, color=TEAL, fontweight="bold", linespacing=1.25,
+        arrowprops=dict(arrowstyle="-", color=TEAL, lw=0.75, shrinkA=0, shrinkB=2),
+    )
+    ax1.annotate(
+        "[2017, 2020)  single-shot reserve\nread once on 2026-12-21",
+        xy=(2018.5, bar_y + bar_h), xytext=(2018.5, 0.90),
+        ha="center", va="center", fontsize=6.4, color="#92400E", fontweight="bold", linespacing=1.25,
+        arrowprops=dict(arrowstyle="-", color=AMBER, lw=0.75, shrinkA=0, shrinkB=2),
+    )
 
-    ax2.broken_barh([(0, 12)], (y_top, bh), facecolors=BLUE, edgecolors="white",
-                    linewidth=0.8, zorder=3)
-    ax2.broken_barh([(12, 12)], (y_top, bh), facecolors="#fbf0f0",
-                    edgecolors=RED, hatch="////", linewidth=0.8, zorder=2)
-    ax2.broken_barh([(0, 3)], (y_bot, bh), facecolors=TEAL, edgecolors="white",
-                    linewidth=0.8, zorder=3)
-    ax2.broken_barh([(3, 21)], (y_bot, bh), facecolors="#edf2f7",
-                    edgecolors="#cbd5e1", linewidth=0.7, zorder=2)
+    # Crisp boundary hairlines terminating cleanly below the bar (clear of text)
+    for bx, lbl, ha_align, dx in [
+        (2017.0, "DECISION_END  2017-01-01", "right", -0.60),
+        (2020.0, "HOLDOUT_END  2020-01-01", "left", 0.60),
+    ]:
+        ax1.plot([bx, bx], [0.23, 0.77], linestyle=(0, (3.2, 2.2)), color=INK, lw=0.95, zorder=5)
+        ax1.annotate(
+            lbl, xy=(bx, 0.23), xytext=(bx + dx, 0.14),
+            ha=ha_align, va="center", fontsize=6.0, fontweight="bold", color=INK,
+            arrowprops=dict(arrowstyle="-", color=INK, lw=0.6, shrinkA=0, shrinkB=1),
+        )
 
-    ax2.text(6.0, y_top + bh / 2, "12 h observed prefix  (k = 144 rows)",
-             ha="center", va="center", color="white", fontsize=7.5,
-             fontweight="bold", zorder=5)
-    ax2.text(18.0, y_top + bh / 2, "poisoned in causality audit  (rows ≥ s + k)",
-             ha="center", va="center", color=RED, fontsize=7.2,
-             fontweight="bold", zorder=5)
-    ax2.text(1.5, y_bot + bh / 2, "3 h\n(k=36)", ha="center", va="center",
-             color="white", fontsize=6.6, fontweight="bold", zorder=5)
-    ax2.text(13.5, y_bot + bh / 2, "ignored beyond s + k  (rows ≥ s + 36)",
-             ha="center", va="center", color=SLATE, fontsize=7.1, zorder=5)
+    ax1.set_xlim(1994.2, 2027.4)
+    ax1.set_ylim(-0.02, 1.07)
+    ax1.set_yticks([])
+    ax1.set_xticks([1995, 1998, 2001, 2004, 2007, 2010, 2013, 2017, 2020, 2023, 2026])
+    ax1.spines["left"].set_visible(False)
+    ax1.grid(axis="x", linestyle=":", alpha=0.8, zorder=0)
+    ax1.set_xlabel("UTC year  (half-open [start, end);  617 pre-2020 + 214 post-2020 = 831 clean ICME events)", color=MUTED, labelpad=4)
+    ax1.text(0.0, 1.05, "a", transform=ax1.transAxes, fontsize=10.5, fontweight="bold", color=INK, va="bottom")
+    ax1.text(0.024, 1.05, "Frozen temporal protocol and block counts", transform=ax1.transAxes,
+             fontsize=8.8, fontweight="bold", color=INK, va="bottom")
 
-    ax2.axvline(3, color=TEAL, ls="--", lw=1.0, zorder=4)
-    ax2.axvline(12, color=RED, ls="--", lw=1.0, zorder=4)
-    ax2.plot([12], [y_top + bh + 0.10], marker="o", ms=4.6, color=RED, zorder=6)
-    ax2.text(12.25, y_top + bh + 0.18,
-             "decision at s + 12 h  |  if run age < 12 h: pending = True, p = 0.0",
-             ha="left", va="center", color=RED, fontsize=6.9,
-             fontweight="bold", zorder=6)
+    # Panel (b): Stage-2 causal decision prefix (v13 vs v13.1)
+    ax2.barh(1.0, 12.0, left=0.0, height=0.46, color=BLUE, edgecolor="white", lw=0.8, zorder=3)
+    ax2.barh(1.0, 12.0, left=12.0, height=0.46, color="#FBF0F0", edgecolor=RED, lw=0.7, hatch="///", zorder=2)
+    ax2.text(6.0, 1.0, "12 h observed prefix  (k = 144 rows)", ha="center", va="center",
+             fontsize=7.2, color="white", fontweight="bold",
+             path_effects=[pe.withStroke(linewidth=2.2, foreground=BLUE)], zorder=5)
+    ax2.text(18.0, 1.0, "poisoned in causality audit  (rows \u2265 s + k)", ha="center", va="center",
+             fontsize=6.9, color=RED, fontweight="bold",
+             path_effects=[pe.withStroke(linewidth=3.0, foreground="#FBF0F0")], zorder=5)
 
-    ax2.set_yticks([y_bot + bh / 2, y_top + bh / 2])
-    ax2.set_yticklabels(["v13  (3 h)", "v13.1 (12 h)"], fontsize=7.3,
-                        fontweight="bold", color=INK)
-    ax2.set_xticks(range(0, 25, 3))
-    ax2.set_xlabel("Hours since candidate run start s (5-minute UTC blocks)")
-    ax2.set_title("b  Stage-2 causal decision prefix (bit-identical causality probe)",
-                  loc="left", x=0.0)
-    ax2.grid(axis="y", visible=False)
-    ax2.xaxis.grid(True)
-    ax2.tick_params(axis="x", pad=4)
+    ax2.barh(0.0, 3.0, left=0.0, height=0.46, color=TEAL, edgecolor="white", lw=0.8, zorder=3)
+    ax2.barh(0.0, 21.0, left=3.0, height=0.46, color="#EDF2F7", edgecolor="#CBD2D9", lw=0.65, zorder=2)
+    ax2.text(1.5, 0.0, "3 h\n(k=36)", ha="center", va="center", fontsize=6.4, color="white", fontweight="bold", zorder=5, linespacing=1.15)
+    ax2.text(13.5, 0.0, "ignored beyond s + k  (rows \u2265 s + 36)", ha="center", va="center",
+             fontsize=6.9, color=MUTED,
+             path_effects=[pe.withStroke(linewidth=2.2, foreground="#EDF2F7")], zorder=5)
 
-    path = OUT / "fig1_protocol_timeline.png"
-    fig.savefig(path)
+    ax2.plot([3.0, 3.0], [-0.36, 1.32], color=TEAL, linestyle=(0, (3, 2)), lw=0.9, zorder=3.5)
+    ax2.plot([12.0, 12.0], [-0.36, 1.38], color=RED, linestyle=(0, (3, 2)), lw=1.0, zorder=3.5)
+    ax2.scatter([12.0], [1.26], color=RED, s=18, zorder=6)
+    ax2.text(12.32, 1.38, "decision at s + 12 h  |  if run age < 12 h: pending = True, p = 0.0",
+             ha="left", va="center", fontsize=6.55, color=RED, fontweight="bold")
+
+    ax2.set_yticks([0.0, 1.0])
+    ax2.set_yticklabels(["v13  (3 h)", "v13.1  (12 h)"], fontweight="bold", color=INK)
+    ax2.set_xticks([0, 3, 6, 9, 12, 15, 18, 21, 24])
+    ax2.set_xlim(0.0, 24.0)
+    ax2.set_ylim(-0.46, 1.62)
+    ax2.grid(axis="x", linestyle=":", alpha=0.8, zorder=0)
+    ax2.set_xlabel("Hours since candidate run start s  (5-minute UTC blocks)", color=MUTED, labelpad=4)
+    ax2.text(0.0, 1.06, "b", transform=ax2.transAxes, fontsize=10.5, fontweight="bold", color=INK, va="bottom")
+    ax2.text(0.024, 1.06, "Stage-2 causal decision prefix (bit-identical causality probe)", transform=ax2.transAxes,
+             fontsize=8.8, fontweight="bold", color=INK, va="bottom")
+
+    fig.subplots_adjust(left=0.11, right=0.98, top=0.92, bottom=0.11)
+    fig.savefig(OUT / "fig1_protocol_timeline.png", dpi=300)
     plt.close(fig)
-    return path
 
 
-# ---------------------------------------------------------------------------
-# Figure 2 — Stage-1 Platt maps and causal prior intercept shift
-# ---------------------------------------------------------------------------
-def _sigmoid(z):
-    return 1.0 / (1.0 + np.exp(-z))
+def make_fig2(oof131: dict, platt_live: dict) -> None:
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(8.0, 3.30),
+        gridspec_kw={"width_ratios": [1.0, 1.18], "wspace": 0.28},
+    )
 
+    # Panel (a): Stage-1 Platt calibration curves + subtle band for convnextlstm shift
+    p_raw = np.linspace(0.008, 0.992, 420)
+    x_raw = logit(p_raw)
+    ax1.plot([0, 1], [0, 1], linestyle=(0, (3, 2.5)), color="#9FB3C8", lw=0.9, label="identity", zorder=1)
+    for arch in ARCH_ORDER:
+        d = oof131["platt_base"][arch]
+        p_cal = sigmoid(d["a"] * x_raw + d["b"])
+        ax1.plot(p_raw, p_cal, color=ARCH_COLORS[arch], lw=1.55,
+                 label=f"{arch}  (a={d['a']:.2f})", zorder=3)
+    d_cb = oof131["platt_base"]["convnextlstm"]
+    d_cl = platt_live["convnextlstm"]
+    p_cb = sigmoid(d_cb["a"] * x_raw + d_cb["b"])
+    p_cl = sigmoid(d_cl["a"] * x_raw + d_cl["b"])
+    ax1.fill_between(p_raw, p_cl, p_cb, color=ARCH_COLORS["convnextlstm"], alpha=0.08, zorder=1)
+    ax1.plot(p_raw, p_cl, color=ARCH_COLORS["convnextlstm"], lw=1.15,
+             linestyle=(0, (2.2, 1.8)), label="convnextlstm live (a=1.04)", zorder=3)
 
-def fig2_platt():
-    fig = plt.figure(figsize=(8.0, 3.3))
-    ax = fig.add_axes([0.0750, 0.1899, 0.3667, 0.6909])
-    order = ["unet", "resconformer", "gatedssm", "gatedtcn", "convnextlstm"]
-    palette = {
-        "unet": PURPLE,
-        "resconformer": BLUE,
-        "gatedssm": TEAL,
-        "gatedtcn": AMBER,
-        "convnextlstm": NAVY,
-    }
-    q = np.linspace(0.004, 0.996, 500)
-    logit = np.log(q / (1.0 - q))
-    base = OOF131["platt_base"]
-    live = PAYLOAD["platt_live"]
+    ax1.set_xlim(0.0, 1.0)
+    ax1.set_ylim(0.0, 1.0)
+    ax1.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax1.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax1.grid(True, linestyle=":", alpha=0.8)
+    ax1.legend(loc="upper left", fontsize=6.1, frameon=False, handlelength=1.8, labelspacing=0.32)
+    ax1.set_xlabel("Raw Stage-1 head-0 probability", color=MUTED, labelpad=4)
+    ax1.set_ylabel("Calibrated probability", color=MUTED, labelpad=4)
+    ax1.text(0.0, 1.045, "a", transform=ax1.transAxes, fontsize=10.5, fontweight="bold", color=INK, va="bottom")
+    ax1.text(0.055, 1.045, "Platt maps: base [2004, 2006) & live shift", transform=ax1.transAxes,
+             fontsize=8.6, fontweight="bold", color=INK, va="bottom")
 
-    ax.plot([0, 1], [0, 1], color="#94a8bc", ls="--", lw=1.0, label="identity",
-            zorder=2)
-    for arch in order:
-        v = base[arch]
-        p = _sigmoid(v["a"] * logit + v["b"])
-        ax.plot(q, p, color=palette[arch], lw=1.65,
-                label=f"{arch}  (a={v['a']:.2f})", zorder=3)
-        if arch == "convnextlstm":
-            p_live = _sigmoid(live[arch]["a"] * logit + live[arch]["b"])
-            ax.fill_between(q, p, p_live, color="#dbe4ee", alpha=0.55, zorder=1)
-            ax.plot(q, p_live, color=NAVY, lw=1.55, ls=(0, (2.4, 1.6)),
-                    label=f"convnextlstm live (a={live[arch]['a']:.2f})", zorder=4)
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
-    ax.set_xticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax.set_xlabel("Raw Stage-1 head-0 probability")
-    ax.set_ylabel("Calibrated probability")
-    ax.set_title("a  Platt maps: base [2004, 2006) & live shift", loc="left", x=0.0)
-    ax.legend(loc="upper left", fontsize=6.8, handlelength=1.65,
-              labelspacing=0.28, borderaxespad=0.35)
-    ax.grid(True)
+    # Panel (b): Sleek diverging slim-bar chart (exact 3 decimals, no chunky legend box)
+    years = [int(y) for y in sorted(oof131["platt_by_year"].keys())]
+    shifts = [oof131["platt_by_year"][str(y)]["unet"]["intercept_shift"] for y in years]
+    live_shift = float(platt_live["unet"]["intercept_shift"])
+    all_years = years + [2017]
+    all_shifts = shifts + [live_shift]
+    colors = [BLUE if v >= 0 else RED for v in shifts] + [AMBER]
 
-    ax2 = fig.add_axes([0.5525, 0.1899, 0.4329, 0.6909])
-    years = list(range(2006, 2017))
-    shifts = [OOF131["platt_by_year"][str(y)]["unet"]["intercept_shift"] for y in years]
-    shifts.append(live["unet"]["intercept_shift"])
-    labels = [str(y) for y in years] + ["2017"]
-    xs = np.arange(len(labels))
-    cols = [BLUE if s >= 0 else RED for s in shifts[:-1]] + [AMBER]
-    ax2.bar(xs, shifts, color=cols, width=0.62, edgecolor="white", zorder=3)
-    ax2.axhline(0, color=INK, lw=0.8, zorder=4)
-    ax2.axvline(10.5, color=MUTED, ls="--", lw=0.9, zorder=2)
-    for x, shift in zip(xs, shifts):
-        txt = f"{shift:+.3f}".replace("-", "−")
-        ypos = shift + 0.08 if shift >= 0 else shift - 0.13
-        xpos = x
-        if x == 7:
-            xpos -= 0.22
-        if x == 8:
-            xpos += 0.22
-        ax2.text(xpos, ypos, txt, ha="center", va="bottom" if shift >= 0 else "top",
-                 fontsize=5.9, color=INK, fontweight="bold" if x == 11 else "normal")
-    ax2.text(10.68, 1.88, "Holdout\n(live)", ha="left", va="top", fontsize=6.2,
-             color="#8a4a13", fontweight="bold")
+    xs = np.arange(len(all_years))
+    ax2.bar(xs, all_shifts, width=0.56, color=colors, edgecolor="none", zorder=3)
+    ax2.axhline(0.0, color=INK, lw=0.75, zorder=4)
+    ax2.axvline(len(years) - 0.5, color="#829AB1", linestyle=(0, (2.5, 2.0)), lw=0.85, zorder=2)
+
+    for i, val in enumerate(all_shifts):
+        lbl = fmt_minus(val, nd=3, sign=True)
+        x_txt = i - 0.18 if all_years[i] == 2016 else (i + 0.14 if all_years[i] == 2017 else i)
+        if val >= 0:
+            ax2.text(x_txt, val + 0.055, lbl, ha="center", va="bottom",
+                     fontsize=5.0, color=INK, fontweight="bold", path_effects=HALO_THIN, zorder=5)
+        else:
+            ax2.text(x_txt, val - 0.055, lbl, ha="center", va="top",
+                     fontsize=5.0, color=RED, fontweight="bold", path_effects=HALO_THIN, zorder=5)
+
+    ax2.text(len(years) - 0.42, 1.94, "Holdout\n(live)", ha="left", va="top",
+             fontsize=5.8, color="#92400E", fontweight="bold", linespacing=1.15)
     ax2.set_xticks(xs)
-    ax2.set_xticklabels(labels, rotation=45, ha="right", rotation_mode="anchor")
-    ax2.set_ylim(-0.78, 2.05)
+    ax2.set_xticklabels([str(y) for y in all_years], rotation=38, ha="right", fontsize=6.9)
     ax2.set_yticks([-0.5, 0.0, 0.5, 1.0, 1.5, 2.0])
-    ax2.set_ylabel("Intercept shift Δb (logit)")
-    ax2.set_xlabel("Evaluation / fold year Y  (2017 = deployed platt_live)")
-    ax2.set_title("b  Causal prior intercept shift Δb (3 decimals)", loc="left", x=0.0)
-    ax2.grid(True, axis="y")
-    handles = [Patch(color=BLUE, label="Δb ≥ 0"),
-               Patch(color=RED, label="Δb < 0"),
-               Patch(color=AMBER, label="2017 live")]
-    ax2.legend(handles=handles, loc="upper right", bbox_to_anchor=(0.86, 0.99),
-               fontsize=6.5, labelspacing=0.25)
+    ax2.set_ylim(-0.74, 2.08)
+    ax2.grid(axis="y", linestyle=":", alpha=0.8, zorder=0)
+    ax2.set_xlabel("Evaluation / fold year Y  (2017 = deployed platt_live)", color=MUTED, labelpad=4)
+    ax2.set_ylabel("Intercept shift \u0394b  (logit)", color=MUTED, labelpad=4)
+    ax2.text(0.0, 1.045, "b", transform=ax2.transAxes, fontsize=10.5, fontweight="bold", color=INK, va="bottom")
+    ax2.text(0.050, 1.045, "Causal prior intercept shift \u0394b (3 decimals)", transform=ax2.transAxes,
+             fontsize=8.6, fontweight="bold", color=INK, va="bottom")
 
-    path = OUT / "fig2_platt.png"
-    fig.savefig(path)
-    plt.close(fig)
-    return path
-
-
-# ---------------------------------------------------------------------------
-# Figure 3 — horizon sweep and Cleveland dot plot of the top specs
-# ---------------------------------------------------------------------------
-def _ranked_specs():
-    rows = []
-    for name in OOF131["specs"]:
-        agg = OOF131["results"][name]["aggregate"]
-        rows.append({
-            "name": name,
-            "f1": agg["f1"],
-            "precision": agg["precision"],
-            "recall": agg["recall"],
-            "n_pred": agg["n_pred"],
-            "tp": agg["tp"],
-            "fa": agg["fa_per_day"],
-            "budget": agg["meets_budget"],
-        })
-    rows.sort(key=lambda r: (
-        not r["budget"], -r["f1"], r["fa"], -r["precision"], -r["recall"],
-        r["name"],
-    ))
-    return rows
-
-
-def fig3_horizon_and_specs():
-    fig = plt.figure(figsize=(8.4, 4.05))
-    ax1 = fig.add_axes([0.2147, 0.2749, 0.2988, 0.5959])
-    ax2 = fig.add_axes([0.6810, 0.2749, 0.3044, 0.5959])
-
-    comp = {c["method"]: c for c in DIAG["comparison"]}
-    methods = [
-        ("native@3.0h", "native Stage-2, 3 h (v13)", BAR_BLUE),
-        ("direct_fusion_min12", "direct fusion, min 12", PURPLE),
-        ("native@6.0h", "native Stage-2, 6 h", BAR_BLUE),
-        ("direct_fusion_min24", "direct fusion, min 24", PURPLE),
-        ("flow_forward_only", "forward-only flow", BAR_TEAL),
-        ("native@12.0h", "native Stage-2, 12 h (v13.1)", BAR_BLUE),
+    leg_b = [
+        mpatches.Patch(color=BLUE, label="\u0394b \u2265 0"),
+        mpatches.Patch(color=RED, label="\u0394b < 0"),
+        mpatches.Patch(color=AMBER, label="2017 live"),
     ]
-    ys = np.arange(len(methods))
-    vals = [comp[key]["wf_f1"] for key, _lbl, _c in methods]
-    cols = [col for _key, _lbl, col in methods]
-    ax1.barh(ys, vals, color=cols, height=0.54, edgecolor="white", zorder=3)
-    for y, key in zip(ys, [m[0] for m in methods]):
-        c = comp[key]
-        ax1.plot([c["wf_f1"], c["arcane_f1"]], [y, y], color="#94a8bc",
-                 lw=0.85, zorder=4)
-        ax1.scatter([c["arcane_f1"]], [y], marker="D", s=22, facecolor="white",
+    ax2.legend(handles=leg_b, loc="upper right", bbox_to_anchor=(0.82, 0.99),
+               fontsize=5.9, frameon=False, handlelength=1.1, handletextpad=0.45)
+
+    fig.subplots_adjust(left=0.075, right=0.985, top=0.88, bottom=0.19)
+    fig.savefig(OUT / "fig2_platt.png", dpi=300)
+    plt.close(fig)
+
+
+def make_fig3(diag: dict, oof131: dict) -> None:
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(8.4, 4.05),
+        gridspec_kw={"width_ratios": [1.05, 1.07], "wspace": 0.56},
+    )
+
+    # Panel (a): Editorial horizontal bar + dumbbell (wf_f1 -> ARCANE F1) + fixed extratrees triangles
+    label_map = {
+        "native@3.0h": "native Stage-2, 3 h (v13)",
+        "direct_fusion_min12": "direct fusion, min 12",
+        "native@6.0h": "native Stage-2, 6 h",
+        "direct_fusion_min24": "direct fusion, min 24",
+        "flow_forward_only": "forward-only flow",
+        "native@12.0h": "native Stage-2, 12 h (v13.1)",
+    }
+    comp = sorted(diag["comparison"], key=lambda r: r["wf_f1"])
+    ys = np.arange(len(comp))
+    for i, r in enumerate(comp):
+        fam = r["family"]
+        col = BLUE if fam.startswith("native") else (TEAL if fam.startswith("continuous") else PURPLE)
+        ax1.barh(i, r["wf_f1"], height=0.46, color=col, edgecolor="none", alpha=0.92, zorder=3)
+        # Hairline connector from primary F1 to ARCANE F1 (O > 0)
+        ax1.plot([r["wf_f1"], r["arcane_f1"]], [i, i], color="#486581", lw=0.9, zorder=4)
+        ax1.scatter([r["arcane_f1"]], [i], marker="D", s=24, facecolor="white",
                     edgecolor=INK, linewidth=0.9, zorder=5)
-    for key, y in (("native@3.0h", 0), ("native@6.0h", 2), ("native@12.0h", 5)):
-        prefix = key.split("@")[1].rstrip("h")
-        et = DIAG["native"][prefix]["results"]["extratrees"]["aggregate"]["f1"]
-        ax1.scatter([et], [y], marker="^", s=50, color=AMBER,
-                    edgecolor="#8a4a13", linewidth=0.65, zorder=6)
-    for y, value in zip(ys, vals):
-        ax1.text(0.738, y, f"{value:.4f}", va="center", ha="left",
-                 fontsize=8.0, color=INK)
-    ax1.text(0.845, 1.025, "F1", transform=ax1.get_xaxis_transform(),
-             ha="center", va="bottom", fontsize=7.4, color=INK, fontweight="bold")
+        # Clean right-gutter numeric value (zero overlap with bars or markers)
+        ax1.text(0.845, i, f"{r['wf_f1']:.4f}", va="center", ha="right",
+                 fontsize=6.7, fontweight="bold" if r["method"] == "native@12.0h" else "normal",
+                 color=INK, zorder=5)
 
+    # Controlled same-model extratrees triangles + numeric values (0.430, 0.513, 0.630)
+    for i, r in enumerate(comp):
+        et_val = None
+        if r["method"] == "native@3.0h":
+            et_val = diag["native"]["3.0"]["results"]["extratrees"]["aggregate"]["f1"]
+        elif r["method"] == "native@6.0h":
+            et_val = diag["native"]["6.0"]["results"]["extratrees"]["aggregate"]["f1"]
+        elif r["method"] == "native@12.0h":
+            et_val = diag["native"]["12.0"]["results"]["extratrees"]["aggregate"]["f1"]
+        if et_val is not None:
+            ax1.scatter([et_val], [i], marker="^", s=30, facecolor=AMBER, edgecolor="#78350F", lw=0.65, zorder=6)
+            if r["method"] != "native@12.0h":
+                ax1.text(et_val - 0.014, i + 0.30, f"{et_val:.3f}", va="bottom", ha="center",
+                         fontsize=5.35, color="#92400E", fontweight="bold", path_effects=HALO_THIN, zorder=7)
+
+    ax1.text(0.845, len(comp) - 0.36, "F1", ha="right", va="bottom",
+             fontsize=6.0, fontweight="bold", color=MUTED)
     ax1.set_yticks(ys)
-    ax1.set_yticklabels([m[1] for m in methods], fontsize=7.3, color=INK)
-    ax1.tick_params(axis="y", pad=7)
-    ax1.set_xlim(0.0, 0.875)
+    ax1.set_yticklabels([label_map[r["method"]] for r in comp], fontsize=6.9, color=INK)
+    ax1.set_xlim(0.0, 0.87)
     ax1.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8])
-    ax1.set_xlabel("OOF 2006–2016 Event F1  (4,018 d, 249 events)", labelpad=6)
-    ax1.set_title("a  Horizon sweep vs. exploratory rows", loc="left", x=0.0)
-    ax1.grid(axis="y", visible=False)
-    ax1.xaxis.grid(True)
+    ax1.grid(axis="x", linestyle=":", alpha=0.8, zorder=0)
+    ax1.set_xlabel("OOF 2006–2016 Event F1  (4,018 d, 249 events)", color=MUTED, labelpad=4)
+    ax1.text(0.0, 1.08, "a", transform=ax1.transAxes, fontsize=10.5, fontweight="bold", color=INK, va="bottom")
+    ax1.text(0.055, 1.08, "Horizon sweep vs. exploratory rows", transform=ax1.transAxes,
+             fontsize=8.6, fontweight="bold", color=INK, va="bottom")
 
-    handles_a = [
-        Patch(color=BAR_BLUE, label="Native (pre-reg.)"),
-        Patch(color=PURPLE, label="Direct fusion (expl.)"),
-        Patch(color=BAR_TEAL, label="Forward flow (expl.)"),
-    ]
-    handles_b = [
+    leg_a = [
+        mpatches.Patch(color=BLUE, label="Native (pre-reg.)"),
+        mpatches.Patch(color=PURPLE, label="Direct fusion (expl.)"),
+        mpatches.Patch(color=TEAL, label="Forward flow (expl.)"),
         Line2D([0], [0], marker="^", color="none", markerfacecolor=AMBER,
-               markeredgecolor="#8a4a13", markersize=7, label="extratrees fixed"),
+               markeredgecolor="#78350F", markersize=5.0, label="extratrees fixed"),
         Line2D([0], [0], marker="D", color="none", markerfacecolor="white",
-               markeredgecolor=INK, markersize=6, label="ARCANE F1 (O > 0)"),
+               markeredgecolor=INK, markersize=4.4, label="ARCANE F1 (O > 0)"),
     ]
-    leg1 = ax1.legend(handles=handles_a, loc="upper left",
-                      bbox_to_anchor=(-0.02, -0.19), fontsize=7.2,
-                      labelspacing=0.32, handlelength=1.2, borderaxespad=0)
-    ax1.add_artist(leg1)
-    ax1.legend(handles=handles_b, loc="upper left",
-               bbox_to_anchor=(0.52, -0.19), fontsize=7.2,
-               labelspacing=0.32, handlelength=1.2, borderaxespad=0)
+    ax1.legend(handles=leg_a, loc="upper center", bbox_to_anchor=(0.43, -0.20),
+               ncol=2, frameon=False, fontsize=5.95, columnspacing=1.0, handletextpad=0.45)
 
-    # Cleveland dot plot: top 10 plus lgbm and logreg, numeric columns inside axes
-    ranked = _ranked_specs()
-    top = ranked[:10]
-    extras = [r for r in ranked if r["name"] in ("lgbm", "logreg")]
-    extras.sort(key=lambda r: {"lgbm": 0, "logreg": 1}[r["name"]])
-    rows = top + extras
-    y = np.arange(len(rows))[::-1]
-    tie_names = {"blend:extratrees+hgb@0.5", "blend:lgbm+rf@0.5"}
-    for yy, r in zip(y, rows):
-        name = r["name"]
-        if name == "logreg":
-            ax2.scatter([r["f1"]], [yy], marker="X", s=62, color=RED, zorder=6)
-        elif name.startswith("blend:"):
-            ax2.scatter([r["f1"]], [yy], marker="o", s=44, color=BLUE, zorder=6)
+    # Panel (b): Clean Cleveland dot plot with right-aligned tabular gutter
+    res = oof131["results"]
+    ranked = sorted(
+        ((d["aggregate"]["meets_budget"], d["aggregate"]["f1"], -d["aggregate"]["fa_per_day"], n, d["aggregate"])
+         for n, d in res.items()),
+        reverse=True,
+    )
+    shown = [(n, ag) for _, _, _, n, ag in ranked[:10]]
+    shown.append(("blend:hgb+lgbm@0.35", res["blend:hgb+lgbm@0.35"]["aggregate"]))
+    shown.append(("lgbm", res["lgbm"]["aggregate"]))
+    shown.append(("logreg", res["logreg"]["aggregate"]))
+    shown = list(reversed(shown))
+
+    y2 = np.arange(len(shown))
+    # Insert vertical breathing room above lower reference rows
+    y_pos = np.array([float(i) if i < 3 else float(i) + 0.35 for i in range(len(shown))])
+    for yi_f, (name, ag) in zip(y_pos, shown):
+        is_single = not name.startswith("blend:")
+        if not ag["meets_budget"]:
+            col, mkr = RED, "X"
+        elif is_single:
+            col, mkr = TEAL, "s"
         else:
-            ax2.scatter([r["f1"]], [yy], marker="s", s=36, color=BAR_TEAL, zorder=6)
-        f1_col = RED if name == "logreg" else INK
-        fa_col = RED if name == "logreg" else SLATE
-        ax2.text(0.645, yy, f"{r['f1']:.4f}", transform=ax2.get_yaxis_transform(),
-                 ha="left", va="center", fontsize=6.7, color=f1_col,
-                 fontweight="bold" if name in ("extratrees", "logreg") else "normal",
-                 clip_on=False)
-        ax2.text(0.852, yy, f"{r['fa']:.4f}", transform=ax2.get_yaxis_transform(),
-                 ha="left", va="center", fontsize=6.7, color=fa_col,
-                 clip_on=False)
-    ax2.text(0.645, y[0] + 0.98, "F1", transform=ax2.get_yaxis_transform(),
-             ha="left", va="center", fontsize=6.9, color=INK, fontweight="bold",
-             clip_on=False)
-    ax2.text(0.852, y[0] + 0.98, "FA/d", transform=ax2.get_yaxis_transform(),
-             ha="left", va="center", fontsize=6.9, color=INK, fontweight="bold",
-             clip_on=False)
-    ax2.axvline(0.644, color=GRID, lw=0.9, zorder=1)
-    ax2.axhline(1.5, color=MUTED, ls="--", lw=0.75, zorder=1)
-    ax2.text(0.534, 1.53, "top 10 of 51  (ΔF1 = 0.0082)", fontsize=5.6,
-             color=SLATE, ha="left", va="bottom")
-    ax2.set_yticks(y)
-    labels = []
-    for r in rows:
-        short = r["name"].replace("blend:", "")
-        if r["name"] in tie_names:
-            short += "†"
-        labels.append(short)
-    ax2.set_yticklabels(labels, fontsize=6.5, color=INK)
-    ax2.tick_params(axis="y", pad=6)
-    ax2.set_xlim(0.525, 0.72)
-    ax2.set_ylim(-0.8, len(rows) - 0.15)
+            col, mkr = BLUE, "o"
+        ax2.plot([0.525, ag["f1"]], [yi_f, yi_f], color="#DCE4EC", lw=1.05, zorder=1)
+        ax2.scatter([ag["f1"]], [yi_f], color=col, marker=mkr, s=36 if mkr != "X" else 40,
+                    zorder=4, edgecolor="white", lw=0.45)
+        ax2.text(0.651, yi_f, f"{ag['f1']:.4f}", va="center", ha="left", fontsize=5.95,
+                 fontweight="bold" if name == "extratrees" else "normal",
+                 color=RED if not ag["meets_budget"] else INK)
+        ax2.text(0.715, yi_f, f"{ag['fa_per_day']:.4f}", va="center", ha="right", fontsize=5.9,
+                 color=RED if not ag["meets_budget"] else MUTED)
+
+    ax2.text(0.651, y_pos[-1] + 0.62, "F1", ha="left", va="bottom", fontsize=6.0, fontweight="bold", color=MUTED)
+    ax2.text(0.715, y_pos[-1] + 0.62, "FA/d", ha="right", va="bottom", fontsize=6.0, fontweight="bold", color=MUTED)
+    ax2.axvline(0.644, color="#E4E7EB", lw=0.7, zorder=0)
+    ax2.axhline(2.58, color="#9FB3C8", linestyle=(0, (3, 2)), lw=0.75, zorder=2)
+    ax2.text(0.528, 2.70, "top 10 of 51  (\u0394F1 = 0.0082)", fontsize=5.55, color=MUTED, va="bottom",
+             path_effects=HALO_THIN)
+
+    tick_labels = []
+    for n, _ in shown:
+        s = n.replace("blend:", "")
+        if n in ("blend:extratrees+hgb@0.5", "blend:lgbm+rf@0.5"):
+            s += "\u2020"
+        tick_labels.append(s)
+    ax2.set_yticks(y_pos)
+    ax2.set_yticklabels(tick_labels, fontsize=6.25, color=INK)
+    ax2.set_ylim(-0.6, y_pos[-1] + 0.75)
+    ax2.set_xlim(0.525, 0.720)
     ax2.set_xticks([0.53, 0.56, 0.59, 0.62, 0.64])
-    ax2.set_xlabel("Aggregate Event F1  (non-zero axis; † = exact tie)", labelpad=6)
-    ax2.set_title("b  v13.1 top 10 + lgbm & logreg", loc="left", x=0.0, pad=17)
-    ax2.grid(axis="y", visible=False)
-    ax2.xaxis.grid(True)
+    ax2.grid(axis="x", linestyle=":", alpha=0.8, zorder=0)
+    ax2.set_xlabel("Aggregate Event F1  (non-zero axis; \u2020 = exact tie)", color=MUTED, labelpad=4)
+    ax2.text(0.0, 1.08, "b", transform=ax2.transAxes, fontsize=10.5, fontweight="bold", color=INK, va="bottom")
+    ax2.text(0.052, 1.08, "v13.1 top 10 + hgb+lgbm@0.35, lgbm, logreg", transform=ax2.transAxes,
+             fontsize=7.6, fontweight="bold", color=INK, va="bottom")
 
-    handles_c = [
-        Line2D([0], [0], marker="s", color="none", markerfacecolor=BAR_TEAL,
-               markersize=7, label="Single (ok)"),
-        Line2D([0], [0], marker="o", color="none", markerfacecolor=BLUE,
-               markersize=7, label="Blend (ok)"),
-        Line2D([0], [0], marker="X", color="none", markerfacecolor=RED,
-               markersize=8, label=">0.015 FA/d"),
+    leg_b = [
+        Line2D([0], [0], marker="s", color="none", markerfacecolor=TEAL, markersize=5.0, label="Single (ok)"),
+        Line2D([0], [0], marker="o", color="none", markerfacecolor=BLUE, markersize=5.0, label="Blend (ok)"),
+        Line2D([0], [0], marker="X", color="none", markerfacecolor=RED, markersize=5.4, label=">0.015 FA/d"),
     ]
-    ax2.legend(handles=handles_c, loc="upper left",
-               bbox_to_anchor=(0.0, -0.19), ncol=3, fontsize=7.2,
-               columnspacing=1.0, handletextpad=0.35, borderaxespad=0)
+    ax2.legend(handles=leg_b, loc="upper center", bbox_to_anchor=(0.43, -0.20),
+               ncol=3, frameon=False, fontsize=5.95, columnspacing=0.9, handletextpad=0.35)
 
-    path = OUT / "fig3_horizon_specs.png"
-    fig.savefig(path)
+    fig.subplots_adjust(left=0.215, right=0.985, top=0.87, bottom=0.275)
+    fig.savefig(OUT / "fig3_horizon_specs.png", dpi=300)
     plt.close(fig)
-    return path
 
 
-# ---------------------------------------------------------------------------
-# Figure 4 — per-year OOF/holdout performance, false alarms, Wilson CIs
-# ---------------------------------------------------------------------------
-def fig4_oof_holdout():
+def make_fig4(oof131: dict, hold: dict) -> None:
     fig = plt.figure(figsize=(8.2, 4.75))
-    ax_a = fig.add_axes([0.0780, 0.5249, 0.6724, 0.3860])
-    ax_b = fig.add_axes([0.0780, 0.1249, 0.6724, 0.3039])
-    ax_c = fig.add_axes([0.8093, 0.5249, 0.1760, 0.3860])
+    gs = fig.add_gridspec(
+        2, 2, width_ratios=[4.3, 1.12], height_ratios=[1.22, 0.96],
+        wspace=0.14, hspace=0.28,
+    )
+    ax1 = fig.add_subplot(gs[0, 0])
+    ax2 = fig.add_subplot(gs[1, 0], sharex=ax1)
+    ax_ci = fig.add_subplot(gs[0, 1])
+    ax_note = fig.add_subplot(gs[1, 1])
 
-    oof = OOF131["results"]["extratrees"]["by_year"]
-    hold = HOLD["by_year"]
-    years = [str(y) for y in range(2006, 2020)]
-    x = np.arange(len(years))
-    fam = ["oof" if yr in oof else "hold" for yr in years]
-    f1, fa, thr = [], [], []
-    for yr in years:
-        if yr in oof:
-            f1.append(oof[yr]["f1"])
-            fa.append(oof[yr]["fa_per_day"])
-            thr.append(oof[yr]["threshold"])
-        else:
-            f1.append(hold[yr]["f1"])
-            fa.append(hold[yr]["fa_per_day"])
-            thr.append(HOLD["threshold"])
+    et = oof131["results"]["extratrees"]
+    et_agg = et["aggregate"]
+    ho = hold["overall"]
 
-    # Panel a — event F1
-    colors = [BLUE if f == "oof" else AMBER for f in fam]
-    ax_a.bar(x, f1, color=colors, width=0.72, edgecolor="white", zorder=3)
-    for xi, value, threshold, family in zip(x, f1, thr, fam):
-        ax_a.text(xi, value + 0.018, f"{value:.3f}", ha="center", va="bottom",
-                  fontsize=5.9, color=INK, fontweight="bold", zorder=7)
-        ax_a.text(xi, 0.035, f"t={threshold:.2f}", ha="center", va="bottom",
-                  fontsize=5.5, color="white", rotation=90, fontweight="bold", zorder=7)
-    ax_a.axhline(OOF131["results"]["extratrees"]["aggregate"]["f1"], color=BLUE,
-                 ls="--", lw=1.1, zorder=4)
-    ax_a.axhline(HOLD["overall"]["f1"], color=AMBER, ls="--", lw=1.1, zorder=4)
-    ax_a.axvline(10.5, color=MUTED, ls="--", lw=0.9, zorder=2)
-    ax_a.set_xlim(-0.7, 13.7)
-    ax_a.set_ylim(0, 1.08)
-    ax_a.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax_a.set_ylabel("Event F1 (O ≥ 0.10)")
-    ax_a.set_xticks(x)
-    ax_a.set_xticklabels([])
-    ax_a.set_title("a  Per-year event F1 — v13.1 (extratrees, 12 h)",
-                   loc="left", x=0.0)
-    handles_a = [
-        Patch(color=BLUE, label="OOF [2006, 2017) (pre-Y thr)"),
-        Patch(color=AMBER, label="Holdout [2017, 2020) (thr = 0.40)"),
-        Line2D([0], [0], color=BLUE, ls="--", lw=1.1, label="OOF F1 = 0.6301"),
-        Line2D([0], [0], color=AMBER, ls="--", lw=1.1, label="Holdout F1 = 0.5938"),
+    oof_years = [int(y) for y in sorted(et["by_year"].keys())]
+    hold_years = [2017, 2018, 2019]
+    years = oof_years + hold_years
+
+    f1s = [et["by_year"][str(y)]["f1"] for y in oof_years] + [hold["by_year"][str(y)]["f1"] for y in hold_years]
+    fas = [et["by_year"][str(y)]["fa_per_day"] for y in oof_years] + [hold["by_year"][str(y)]["fa_per_day"] for y in hold_years]
+    thrs = [et["by_year"][str(y)]["threshold"] for y in oof_years] + [hold["threshold"]] * 3
+    cols = [BLUE] * len(oof_years) + [AMBER] * len(hold_years)
+
+    xs = np.arange(len(years))
+    ax1.bar(xs, f1s, width=0.62, color=cols, edgecolor="none", zorder=2)
+
+    oof_agg_f1 = et_agg["f1"]
+    hold_f1 = ho["f1"]
+    ax1.axhline(oof_agg_f1, color=BLUE, linestyle=(0, (4, 2.2)), lw=0.9, alpha=0.80, zorder=1)
+    ax1.axhline(hold_f1, color=AMBER, linestyle=(0, (4, 2.2)), lw=0.9, alpha=0.80, zorder=1)
+    ax1.axvline(len(oof_years) - 0.5, color="#829AB1", linestyle=(0, (2.5, 2.0)), lw=0.9, zorder=1)
+
+    for i, (f1, thr) in enumerate(zip(f1s, thrs)):
+        # Keep labels cleanly off the 0.5938 / 0.6301 dashed lines
+        y_lbl = f1 + 0.025
+        txt_col = INK
+        halo_use = [pe.withStroke(linewidth=3.2, foreground="white")]
+        if 0.56 <= f1 <= 0.615:
+            y_lbl = 0.654
+        elif 0.52 <= f1 < 0.56:
+            y_lbl = f1 - 0.068
+            txt_col = "white"
+            halo_use = [pe.withStroke(linewidth=2.0, foreground=cols[i])]
+        ax1.text(i, y_lbl, f"{f1:.3f}", ha="center", va="bottom",
+                 fontsize=6.05, color=txt_col, fontweight="bold", path_effects=halo_use, zorder=6)
+        ax1.text(i, 0.04, f"t={thr:.2f}", ha="center", va="bottom", rotation=90,
+                 fontsize=5.65, color="white", fontweight="bold", alpha=0.95, zorder=4)
+
+    ax1.set_ylim(0.0, 1.18)
+    ax1.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax1.set_ylabel("Event F1  (O \u2265 0.10)", color=MUTED, labelpad=4)
+    ax1.tick_params(axis="x", labelbottom=False)
+    ax1.grid(axis="y", linestyle=":", alpha=0.8, zorder=0)
+
+    leg1 = [
+        mpatches.Patch(color=BLUE, label="OOF [2006, 2017)  (pre-Y thr)"),
+        mpatches.Patch(color=AMBER, label="Holdout [2017, 2020)  (thr = 0.40)"),
+        Line2D([0], [0], color=BLUE, linestyle=(0, (4, 2.2)), lw=1.0, label=f"OOF F1 = {oof_agg_f1:.4f}"),
+        Line2D([0], [0], color=AMBER, linestyle=(0, (4, 2.2)), lw=1.0, label=f"Holdout F1 = {hold_f1:.4f}"),
     ]
-    ax_a.legend(handles=handles_a, loc="upper left", bbox_to_anchor=(-0.008, 1.01),
-                ncol=2, fontsize=6.6, columnspacing=1.0, handlelength=1.35,
-                labelspacing=0.25)
-    ax_a.grid(axis="x", visible=False)
-    ax_a.yaxis.grid(True)
+    ax1.legend(handles=leg1, loc="upper left", ncol=2, frameon=False,
+               fontsize=5.9, columnspacing=1.0, handletextpad=0.45)
+    ax1.text(0.0, 1.045, "a", transform=ax1.transAxes, fontsize=10.5, fontweight="bold", color=INK, va="bottom")
+    ax1.text(0.028, 1.045, "Per-year event F1 — v13.1 (extratrees, 12 h)", transform=ax1.transAxes,
+             fontsize=8.6, fontweight="bold", color=INK, va="bottom")
 
-    # Panel b — false alarms per day
-    bar_colors = []
-    for value, family in zip(fa, fam):
-        if value > 0.015:
-            bar_colors.append(RED)
-        elif family == "oof":
-            bar_colors.append(BLUE)
-        else:
-            bar_colors.append(AMBER)
-    ax_b.axhspan(0, 0.015, color="#e8f0f8", zorder=0)
-    ax_b.bar(x, fa, color=bar_colors, width=0.72, edgecolor="white", zorder=3)
-    ax_b.axhline(0.015, color=RED, ls="--", lw=1.1, zorder=4)
-    ax_b.axvline(10.5, color=MUTED, ls="--", lw=0.9, zorder=2)
-    for xi, value in zip(x, fa):
-        ax_b.text(xi, value + 0.0011, f"{value:.3f}", ha="center", va="bottom",
-                  fontsize=5.9, color=INK if value <= 0.015 else RED,
-                  fontweight="bold" if value > 0.015 else "normal")
-    ax_b.set_xlim(-0.7, 13.7)
-    ax_b.set_ylim(0, 0.04)
-    ax_b.set_yticks([0, 0.01, 0.02, 0.03, 0.04])
-    ax_b.set_yticklabels(["0.00", "0.01", "0.02", "0.03", "0.04"])
-    ax_b.set_ylabel("False alarms / day")
-    ax_b.set_xticks(x)
-    ax_b.set_xticklabels(years, rotation=45, ha="right", rotation_mode="anchor")
-    ax_b.set_xlabel("Evaluation calendar year (5-min blocks; [2017, 2020) read once)")
-    ax_b.set_title("b  Realised annual false-alarm rate (shaded = within budget)",
-                   loc="left", x=0.0)
-    handles_b = [
-        Line2D([0], [0], color=RED, ls="--", lw=1.1, label="Budget = 0.015 / day"),
-        Patch(color=RED, label="Exceeds budget (5/11 OOF yrs + 2017)"),
+    op, op_lo, op_hi = wilson_ci(et_agg["tp"], et_agg["n_pred"])
+    orc, or_lo, or_hi = wilson_ci(et_agg["tp"], et_agg["n_true"])
+    hp, hp_lo, hp_hi = wilson_ci(ho["tp"], ho["n_pred"])
+    hrc, hr_lo, hr_hi = wilson_ci(ho["tp"], ho["n_true"])
+
+    pts = [
+        (3.0, op, op_lo, op_hi, BLUE, "P OOF\n(n=189)"),
+        (2.0, orc, or_lo, or_hi, BLUE, "R OOF\n(n=249)"),
+        (1.0, hp, hp_lo, hp_hi, AMBER, "P Hld\n(n=32)"),
+        (0.0, hrc, hr_lo, hr_hi, AMBER, "R Hld\n(n=32)"),
     ]
-    ax_b.legend(handles=handles_b, loc="upper left", bbox_to_anchor=(-0.008, 1.015),
-                ncol=2, fontsize=6.5, columnspacing=1.0, handlelength=1.35)
-    ax_b.grid(axis="x", visible=False)
-    ax_b.yaxis.grid(True)
+    for py, val, lo, hi, col, _ in pts:
+        ax_ci.plot([lo, hi], [py, py], color=col, lw=1.9, solid_capstyle="round", zorder=3)
+        ax_ci.scatter([val], [py], color=col, s=30, edgecolor="white", lw=0.5, zorder=4)
+        ax_ci.text(val, py + 0.25, f"{val:.3f} [{lo:.2f}, {hi:.2f}]",
+                   ha="center", va="bottom", fontsize=4.8, fontweight="bold", color=INK)
 
-    # Panel c — aggregate Precision and Recall Wilson intervals
-    agg = OOF131["results"]["extratrees"]["aggregate"]
-    ov = HOLD["overall"]
-    rows_c = [
-        ("P OOF", agg["tp"], agg["n_pred"], BLUE),
-        ("R OOF", agg["tp"], agg["n_true"], BLUE),
-        ("P Hld", ov["tp"], ov["n_pred"], AMBER),
-        ("R Hld", ov["tp"], ov["n_true"], AMBER),
+    ax_ci.set_yticks([0.0, 1.0, 2.0, 3.0])
+    ax_ci.set_yticklabels([p[5] for p in reversed(pts)], fontsize=5.15, color=INK)
+    ax_ci.set_xlim(0.32, 0.90)
+    ax_ci.set_xticks([0.4, 0.6, 0.8])
+    ax_ci.set_ylim(-0.48, 3.62)
+    ax_ci.grid(axis="x", linestyle=":", alpha=0.8, zorder=0)
+    ax_ci.spines["left"].set_visible(False)
+    ax_ci.tick_params(axis="y", length=0)
+    ax_ci.set_xlabel("Wilson 95% CI", fontsize=6.5, color=MUTED, labelpad=3)
+    ax_ci.text(0.0, 1.045, "c", transform=ax_ci.transAxes, fontsize=10.5, fontweight="bold", color=INK, va="bottom")
+    ax_ci.text(0.11, 1.045, "Agg. P & R", transform=ax_ci.transAxes,
+               fontsize=8.2, fontweight="bold", color=INK, va="bottom")
+
+    # Panel (b): False alarms/day with subtle in-budget shaded zone
+    ax2.axhspan(0.0, 0.015, color=LIGHT_BG, zorder=0)
+    fa_cols = [RED if fa > 0.015 else col for fa, col in zip(fas, cols)]
+    ax2.bar(xs, fas, width=0.62, color=fa_cols, edgecolor="none", zorder=2)
+    ax2.axhline(0.015, color=RED, linestyle=(0, (4, 2.2)), lw=1.0, zorder=3)
+    ax2.axvline(len(oof_years) - 0.5, color="#829AB1", linestyle=(0, (2.5, 2.0)), lw=0.9, zorder=1)
+
+    for i, fa in enumerate(fas):
+        ax2.text(i, fa + 0.0009, f"{fa:.3f}", ha="center", va="bottom",
+                 fontsize=5.95, color=RED if fa > 0.015 else INK, fontweight="bold",
+                 path_effects=HALO, zorder=5)
+
+    leg2 = [
+        Line2D([0], [0], color=RED, linestyle=(0, (4, 2.2)), lw=1.0, label="Budget = 0.015 / day"),
+        mpatches.Patch(color=RED, label="Exceeds budget (5/11 OOF yrs + 2017)"),
     ]
-    yc = np.array([3, 2, 1, 0], dtype=float)
-    for yy, (label, k, n, col) in zip(yc, rows_c):
-        lo, hi = _wilson(k, n)
-        p = k / n
-        ax_c.plot([lo, hi], [yy, yy], color=col, lw=2.8, solid_capstyle="round",
-                  zorder=3)
-        ax_c.plot([p], [yy], marker="o", ms=7.2, color=col, zorder=4)
-        ax_c.text(p, yy + 0.28, f"{p:.3f}", ha="center", va="bottom",
-                  fontsize=6.7, color=INK, fontweight="bold")
-    ax_c.set_yticks(yc)
-    ax_c.set_yticklabels([r[0] for r in rows_c], fontsize=7.4, color=INK)
-    ax_c.tick_params(axis="y", length=0, pad=8)
-    ax_c.set_xlim(0.32, 0.90)
-    ax_c.set_ylim(-0.5, 3.65)
-    ax_c.set_xticks([0.4, 0.6, 0.8])
-    ax_c.set_xlabel("Wilson 95% CI")
-    ax_c.set_title("c  Agg. P & R", loc="left", x=0.0)
-    ax_c.grid(axis="y", visible=False)
-    ax_c.xaxis.grid(True)
-    ax_c.spines["left"].set_visible(False)
+    ax2.legend(handles=leg2, loc="upper left", ncol=2, frameon=False,
+               fontsize=5.95, columnspacing=1.0, handletextpad=0.45)
 
-    fig.text(0.817, 0.3867, "Aggregate FA / day", fontsize=7.2,
-             color=SLATE, fontweight="bold", ha="left", va="top")
-    fig.text(0.817, 0.360, "OOF (2006–16):\n  0.01244 (50 / 4,018 d)", fontsize=7.1,
-             color=SLATE, ha="left", va="top", linespacing=1.40)
-    fig.text(0.817, 0.2814, "Holdout (2017–19):\n  0.01187 (13 / 1,095 d)",
-             fontsize=7.1, color=SLATE, ha="left", va="top", linespacing=1.40)
-    fig.text(0.817, 0.200, "Annual max:\n  2014: 0.03288 / d\n  2017: 0.01918 / d",
-             fontsize=7.1, color=SLATE, ha="left", va="top", linespacing=1.40)
+    ax2.set_ylim(0.0, 0.041)
+    ax2.set_yticks([0.0, 0.01, 0.02, 0.03, 0.04])
+    ax2.set_ylabel("False alarms / day", color=MUTED, labelpad=4)
+    ax2.set_xticks(xs)
+    ax2.set_xticklabels([str(y) for y in years], rotation=32, ha="right", fontsize=7.1)
+    ax2.grid(axis="y", linestyle=":", alpha=0.8, zorder=0)
+    ax2.set_xlabel("Evaluation calendar year  (5-min blocks; [2017, 2020) read once)", color=MUTED, labelpad=4)
+    ax2.text(0.0, 1.045, "b", transform=ax2.transAxes, fontsize=10.5, fontweight="bold", color=INK, va="bottom")
+    ax2.text(0.028, 1.045, "Realised annual false-alarm rate (shaded = within budget)", transform=ax2.transAxes,
+             fontsize=8.3, fontweight="bold", color=INK, va="bottom")
 
-    path = OUT / "fig4_oof_holdout.png"
-    fig.savefig(path)
+    # Right bottom clean numeric summary panel (no overlapping text anywhere!)
+    ax_note.axis("off")
+    ax_note.text(
+        0.04, 0.88,
+        "Aggregate FA / day\n"
+        f"OOF (2006–16):\n  {et_agg['fa_per_day']:.5f}  (50 / 4,018 d)\n\n"
+        f"Holdout (2017–19):\n  {ho['fa_per_day']:.5f}  (13 / 1,095 d)\n\n"
+        "Annual max:\n  2014: 0.03288 / d\n  2017: 0.01918 / d",
+        va="top", ha="left", fontsize=6.05, color=MUTED, linespacing=1.28,
+    )
+
+    fig.subplots_adjust(left=0.078, right=0.985, top=0.91, bottom=0.125)
+    fig.savefig(OUT / "fig4_oof_holdout.png", dpi=300)
     plt.close(fig)
-    return path
 
 
-def main():
-    for fn in (fig1_protocol_timeline, fig2_platt, fig3_horizon_and_specs,
-               fig4_oof_holdout):
-        path = fn()
+def main() -> int:
+    setup_mpl()
+    lock13 = load_strict(_find("v13_protocol_lock.json"))
+    oof131 = load_strict(_find("v13_1_oof_eval.json"))
+    hold = load_strict(_find("v13_1_holdout_eval.json"))
+    diag = load_strict(_find("v13_oof_horizons_diag.json"))
+    payload = joblib.load(_find("layer1_live_meta_v13_1.joblib"))
+    platt_live = payload["platt_live"]
+
+    make_fig1(lock13)
+    make_fig2(oof131, platt_live)
+    make_fig3(diag, oof131)
+    make_fig4(oof131, hold)
+    for name in ("fig1_protocol_timeline.png", "fig2_platt.png",
+                 "fig3_horizon_specs.png", "fig4_oof_holdout.png"):
+        path = OUT / name
         print(f"wrote {path.name} ({path.stat().st_size:,} bytes)")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
